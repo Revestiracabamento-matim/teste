@@ -529,6 +529,26 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
 }
 </style>
 <style id="rvEntPainelCss">
+#entPainel .prv-filtro{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
+#entPainel .prv-filtro .ep-bt.on{background:#00635F;color:#fff;border-color:#00635F}
+#entPainel .prv-lin{border-top:1px solid var(--rv-linha);padding:10px 0}
+#entPainel .prv-cab{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;cursor:pointer}
+#entPainel .prv-os{font-weight:700;font-size:13.5px;color:#141413}
+#entPainel .prv-cli{font-size:12px;color:#5C5A55;margin-top:1px}
+#entPainel .prv-tag{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+#entPainel .prv-tag.ok{background:#E6F3EE;color:#17795E}
+#entPainel .prv-tag.falta{background:#FBEAE8;color:#B4271F}
+#entPainel .prv-chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+#entPainel .prv-chip{font-size:11.5px;padding:4px 9px;border-radius:999px;border:1px solid var(--rv-linha);background:#FAFAF8;color:#5C5A55;font-family:inherit}
+#entPainel button.prv-chip{cursor:pointer}
+#entPainel .prv-chip.ok{background:#E8F5F3;border-color:#9ED6CF;color:#00635F;font-weight:600}
+#entPainel .prv-chip.falta{background:#FBEAE8;border-color:#F0B9B3;color:#B4271F}
+#entPainel .prv-chip.na{opacity:.6}
+#entPainel .prv-det{margin-top:8px;font-size:12px;color:#5C5A55;line-height:1.55}
+#entPainel .prv-foto-l{font-size:11.5px;font-weight:700;color:#141413;margin-top:8px}
+#entPainel .prv-foto img{width:100%;max-width:520px;border-radius:8px;border:1px solid var(--rv-linha);margin-top:4px;display:block}
+#entPainel .prv-erro{font-size:12px;color:#B4271F;margin-top:6px}
+
 /* v64: estilos da aba Gestao das Entregas — so valem dentro de #entPainel */
 #entPainel .av-card{background:#fff;border:1px solid var(--rv-linha);border-radius:12px;padding:16px;margin-bottom:14px}
 #entPainel .av-bh-sub{font-size:11.5px;color:var(--rv-sec,#5C5A55);margin:-4px 0 8px 16px;line-height:1.4}
@@ -699,7 +719,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
   </div>
 
   <!-- TABS VENDEDOR -->
-  <div class="rv-selo">PAINEL v67</div>
+  <div class="rv-selo">PAINEL v68</div>
   <div class="tabs-wrap">
   <div class="tabs hidden" id="vendTabs">
     <button class="tab-btn active" onclick="tab(this,'vt-meumes')"><i class=ic-grafico></i> Meu Mês</button>
@@ -1015,7 +1035,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
 
   <!-- ===================== ENTREGAS PENDENTES ===================== -->
   <!-- v64: leitura do App de Entrega dentro do painel (so ADM) -->
-  <div id="t-entregas-gestao" class="tab-pane"><div id="entPainel"><div id="entPainelTopo"></div><div id="entPainelCruz"></div><div id="entAVista"></div></div></div>
+  <div id="t-entregas-gestao" class="tab-pane"><div id="entPainel"><div id="entPainelTopo"></div><div id="entPainelCruz"></div><div id="entAVista"></div><div id="entPainelProva"></div></div></div>
 
   <div id="t-entregas-pend" class="tab-pane">
     <div class="alert alert-info"><i class=ic-caminhao></i> Todas as vendas do mês que ainda não viraram entrega. Gere a entrega nas que precisam — aparece na hora no app da equipe, atribuída ao motorista e data. Nas de retirada na loja, clique <i class=ic-loja></i> Retirada para tirar da fila.</div>
@@ -8439,7 +8459,7 @@ function renderAVistaEnt(){
   h+='<div class="av-card">'+rvGAnel({pct:R.mes.total>0?R.mes.pct:null,alvo:90,rotulo:'Entregues no mês',
       sub:(R.mes.total>0?(R.mes.feitas+' de '+R.mes.total+' finalizadas'+(R.mes.ocorr?(' ('+_pl(R.mes.ocorr,'com ocorrência','com ocorrência')+')'):'')+(pend?('<br><span class="av-mudo">'+pend+' ainda a entregar</span>'):'')):
         'nenhuma entrega cadastrada neste mês')})+'</div>';
-  h+='<div class="av-card">'+rvGAnel({pct:pctFoto,alvo:100,rotulo:'Foto no grupo',
+  h+='<div class="av-card">'+rvGAnel({pct:pctFoto,alvo:100,rotulo:'Foto da entrega',
       sub:(pctFoto===null?'nenhuma entrega finalizada ainda neste mês':
         ((fin.length-semFoto)+' de '+fin.length+' finalizadas com foto'+(semFoto?('<br><span class="av-mudo">'+semFoto+' sem foto — a regra da loja não deixa fechar sem</span>'):'')))})+'</div>';
   h+='</div>';
@@ -8597,6 +8617,93 @@ function renderAVistaEnt(){
 
   el.innerHTML=h;
 }
+/* v68: prova da entrega — fotos e nota lida, entrega por entrega (so ADM) */
+var FOTOS_URL='https://script.google.com/macros/s/AKfycbx7dpAi7YnEOE8mngPPqJ9DlHLmBE0Z1FDgtXRZ_jyn20QQx7qR7DliZH6yduVTPcQc/exec';
+var _PV_TIPOS=[['nota','Nota da saída'],['carga','Carga montada'],['entrega','Produtos entregues'],['assinada','Nota assinada']];
+var _pvLista=[], _pvFiltro='todas';
+function _pvNome(k){for(var i=0;i<_PV_TIPOS.length;i++)if(_PV_TIPOS[i][0]===k)return _PV_TIPOS[i][1];return k;}
+function _pvProva(e){
+  var x=extDe(e), f=x.fotos||{}, ret=ehRetirada(e), fin=_entFin(e);
+  var saiu=!!(x.conf||e.status==='em_rota'||fin);
+  var precisa=[];
+  if(x.conf||e.status==='em_rota'){precisa.push('nota');precisa.push('carga');}
+  if(fin&&!ret&&e.status!=='devolvido'){precisa.push('entrega');precisa.push('assinada');}
+  var falta=precisa.filter(function(k){return !f[k];});
+  var L=x.conf&&x.conf.leitura, troca=!!(L&&L.pedido&&e.os&&osBaseEnt(L.pedido)!==osBaseEnt(e.os));
+  return {f:f,precisa:precisa,falta:falta,troca:troca,ruim:(falta.length>0||troca),ret:ret,fin:fin,saiu:saiu,conf:x.conf||null};
+}
+function _pvLinha(e,i){
+  var p=_pvProva(e);
+  var quando=p.fin?('entregue '+diaBR(e.dataEntrega)):(e.status==='em_rota'?'em rota agora':'aguardando saída');
+  var h='<div class="prv-lin"><div class="prv-cab" onclick="rvEntPainel.abrirLinha('+i+')">'+
+    '<div><div class="prv-os">'+esc(e.os||'Sem O.S.')+' · '+esc(e.cliente)+'</div>'+
+    '<div class="prv-cli">'+esc(quando)+(e.motoristaNome?(' · '+esc(e.motoristaNome)):'')+(p.ret?' · retirada na loja':'')+'</div></div>'+
+    (p.troca?'<span class="prv-tag falta">Nota de outro pedido</span>':(p.falta.length?('<span class="prv-tag falta">Falta '+p.falta.length+'</span>'):(p.precisa.length?'<span class="prv-tag ok">Completa</span>':'')))+
+    '</div><div class="prv-chips">';
+  _PV_TIPOS.forEach(function(t){
+    var k=t[0];
+    if(p.f[k])h+='<button type="button" class="prv-chip ok" onclick="rvEntPainel.verFoto('+i+',\''+k+'\')"><i class=ic-camera></i> '+esc(t[1])+'</button>';
+    else if(p.precisa.indexOf(k)>=0)h+='<span class="prv-chip falta">'+esc(t[1])+': sem foto</span>';
+    else h+='<span class="prv-chip na">'+esc(t[1])+': '+(p.ret&&(k==='entrega'||k==='assinada')?'não se aplica':'ainda não')+'</span>';
+  });
+  h+='</div><div class="prv-det" id="epvD'+i+'" style="display:none">';
+  var c=p.conf;
+  if(c){
+    var L=c.leitura;
+    h+=(c.porFoto?'<b>Conferida item a item pela nota lida</b>':'<b>Conferida pelo papel</b> (a foto da nota não deu para ler)')+
+       (c.quem?(' — por '+esc(c.quem)):'')+(c.sep?(' · separou: '+esc(c.sep)):'')+'.';
+    if(L&&L.itens&&L.itens.length){
+      h+='<br>Nota'+(L.pedido?(' do pedido '+esc(L.pedido)):'')+(p.troca?' <b style="color:#B4271F">— pedido diferente da O.S.</b>':'')+':<br>'+
+         L.itens.map(function(it){return esc(it.qtd)+' — '+esc(it.desc);}).join('<br>');
+    }
+  } else h+='Sem registro de conferência da carga.';
+  _PV_TIPOS.forEach(function(t){if(p.f[t[0]])h+='<div class="prv-foto" id="epvF'+i+'_'+t[0]+'"></div>';});
+  return h+'</div></div>';
+}
+function _pvHtml(){
+  var es=(S.entregas||[]).filter(function(e){return _pvProva(e).saiu;});
+  var h='<div class="av-card"><div class="av-tit">Prova da entrega</div>'+
+    '<div class="av-sub2">O que a equipe fotografou em cada entrega: nota e carga na saída, produtos e nota assinada na chegada. Toque numa foto para abrir. Só administrador vê.</div>';
+  if(!es.length){_pvLista=[];return h+'<div class="av-vazio">Nenhuma entrega saiu neste mês ainda.</div></div>';}
+  var comFalta=es.filter(function(e){return _pvProva(e).ruim;});
+  es.sort(function(a,b){
+    var fa=_pvProva(a).ruim?1:0, fb=_pvProva(b).ruim?1:0;
+    if(fa!==fb)return fb-fa;
+    return (Number(b.criadoEm)||0)-(Number(a.criadoEm)||0);
+  });
+  var total=es.length;
+  if(_pvFiltro==='falta')es=es.filter(function(e){return _pvProva(e).ruim;});
+  _pvLista=es;
+  h+='<div class="ent-fichas">'+
+     '<div class="ent-ficha"><div class="ent-ficha-l">Com prova completa</div><div class="ent-ficha-v">'+(total-comFalta.length)+'</div><div class="ent-ficha-s">de '+_pl(total,'entrega que saiu','entregas que saíram')+'</div></div>'+
+     '<div class="ent-ficha"><div class="ent-ficha-l">Com problema</div><div class="ent-ficha-v" style="color:'+(comFalta.length?'#B4271F':'#17795E')+'">'+comFalta.length+'</div><div class="ent-ficha-s">'+(comFalta.length?'foto faltando ou nota trocada: cobre a equipe no mesmo dia':'tudo comprovado')+'</div></div>'+
+     '</div>';
+  h+='<div class="prv-filtro"><button type="button" class="ep-bt'+(_pvFiltro==='todas'?' on':'')+'" onclick="rvEntPainel.filtroProva(\'todas\')">Todas</button>'+
+     '<button type="button" class="ep-bt'+(_pvFiltro==='falta'?' on':'')+'" onclick="rvEntPainel.filtroProva(\'falta\')">Só com problema ('+comFalta.length+')</button></div>';
+  if(!es.length)return h+'<div class="av-vazio">Nenhuma entrega com problema.</div></div>';
+  h+=es.map(_pvLinha).join('');
+  return h+'</div>';
+}
+function _pvRender(){var el=document.getElementById('entPainelProva');if(!el)return;try{el.innerHTML=_pvHtml();}catch(err){console.error('[entPainel prova]',err);el.innerHTML='';}}
+function _pvFiltrar(f){_pvFiltro=(f==='falta')?'falta':'todas';_pvRender();}
+function _pvAbrir(i){var d=document.getElementById('epvD'+i);if(d)d.style.display=(d.style.display==='none')?'block':'none';}
+function _pvVer(i,k){
+  var e=_pvLista[i];if(!e)return;
+  var fid=(extDe(e).fotos||{})[k], d=document.getElementById('epvD'+i), el=document.getElementById('epvF'+i+'_'+k);
+  if(d)d.style.display='block';
+  if(!fid||!el)return;
+  if(el.getAttribute('data-aberta')==='1'){el.innerHTML='';el.removeAttribute('data-aberta');return;}
+  el.innerHTML='<div class="prv-foto-l">'+esc(_pvNome(k))+'</div><div class="av-mudo">Abrindo a foto…</div>';
+  fetch(FOTOS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'ver',token:_token,fileId:fid}),redirect:'follow'})
+    .then(function(r){return r.text();})
+    .then(function(t){
+      var j=null;try{j=JSON.parse(t);}catch(err){j=null;}
+      if(!j||!j.ok){el.innerHTML='<div class="prv-erro">'+esc((j&&j.erro)||'Não consegui abrir a foto.')+'</div>';return;}
+      el.setAttribute('data-aberta','1');
+      el.innerHTML='<div class="prv-foto-l">'+esc(_pvNome(k))+'</div><img alt="'+esc(_pvNome(k))+'" src="data:'+(j.mime||'image/jpeg')+';base64,'+j.b64+'">';
+    })
+    .catch(function(){el.innerHTML='<div class="prv-erro">Sem conexão para abrir a foto.</div>';});
+}
 var _bruto=null,_quando=0,_carregando=false,_espera=[];
 function _num(v){if(typeof v==='number')return isFinite(v)?v:0;var t=String(v||'').trim();if(!t)return 0;if(t.indexOf(',')>=0)t=t.replace(/\./g,'').replace(',','.');var n=Number(t);return isFinite(n)?n:0;}
 function _montar(mes,nome){
@@ -8695,6 +8802,7 @@ function _render(mes,nome){
   _montar(mes,nome);
   var c=document.getElementById('entPainelCruz');
   if(c){try{c.innerHTML=_cruzado();}catch(err){console.error('[entPainel cruzado]',err);c.innerHTML='';}}
+  _pvRender();
   try{renderAVistaEnt();}catch(err){console.error('[entPainel]',err);var a=document.getElementById('entAVista');if(a)a.innerHTML='<div class="av-card"><div class="av-vazio">Não consegui montar este quadro agora. Toque em Atualizar.</div></div>';}
   return curMonth;
 }
@@ -8708,7 +8816,7 @@ function _carregar(cb,forcar){
     function(res){if(!res||!res.ok){fim(false,(res&&res.erro)||'sem resposta');return;}_bruto=res.dados||{};_quando=Date.now();fim(true);},
     function(err){fim(false,'sem conexão');});
 }
-return {carregar:_carregar,render:_render,quando:function(){return _quando;},temDados:function(){return !!_bruto;},mes:function(){return curMonth;}};
+return {carregar:_carregar,render:_render,quando:function(){return _quando;},temDados:function(){return !!_bruto;},mes:function(){return curMonth;},abrirLinha:_pvAbrir,verFoto:_pvVer,filtroProva:_pvFiltrar};
 })();
 
 var _rvEntPainelMes='';
@@ -8716,7 +8824,7 @@ function rvEntPainelAbrir(forcar){
   var topo=document.getElementById('entPainelTopo'), cruz=document.getElementById('entPainelCruz'), av=document.getElementById('entAVista');
   if(!topo)return;
   // cofre: so ADM ve esta aba
-  if(!me||me.role!=='admin'){topo.innerHTML='';if(cruz)cruz.innerHTML='';if(av)av.innerHTML='';return;}
+  if(!me||me.role!=='admin'){topo.innerHTML='';if(cruz)cruz.innerHTML='';if(av)av.innerHTML='';var _pv=document.getElementById('entPainelProva');if(_pv)_pv.innerHTML='';return;}
   if(!rvEntPainel.temDados()||forcar)topo.innerHTML='<div class="av-card"><div class="av-vazio">Buscando as entregas…</div></div>';
   rvEntPainel.carregar(function(ok,erro){
     var hora=rvEntPainel.quando()?new Date(rvEntPainel.quando()).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';
