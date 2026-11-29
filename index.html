@@ -608,6 +608,28 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
 #entPainel .ep-acoes{display:flex;gap:8px;flex-wrap:wrap}
 #entPainel .ep-bt{border:1px solid var(--rv-linha);background:#fff;border-radius:8px;padding:8px 12px;font-size:12.5px;font-weight:600;cursor:pointer;color:#141413;text-decoration:none;font-family:inherit}
 #entPainel .ep-bt:hover{background:#F4F3EF}
+
+/* ===== v70: enxugamento ===== */
+.vg-hero .vg-sub{color:rgba(255,255,255,.82)}
+#t-visao #vgVrLeg,#t-visao #vgVrTopo,#t-visao #vgVrBars,#t-visao #vgVrLbls,#t-visao #vgVrTab{display:none}
+#t-visao:not(.vg-periodo) .vg-cols{display:none}
+#t-visao:not(.vg-periodo) #vgVrCard{display:none !important}
+.ex-det>summary{cursor:pointer}
+.ex-det>summary.ex-tit{display:list-item}
+.ex-det[open]>summary{margin-bottom:8px}
+#vgDecCard .vg-dec-det{padding:4px 4px 12px 44px;font-size:13px;line-height:1.55;color:#3D3B36}
+#vgDecCard .vg-dec-o{margin:8px 0 10px}
+#vgDecCard .vg-acao-rs{min-width:auto;padding:0 10px;white-space:nowrap}
+#vt-dashboard .vd-dup{display:none}
+#t-avista .av-sub2,#entPainel .av-sub2{display:none}
+#t-avista .av-card.rv-exp .av-sub2,#entPainel .av-card.rv-exp .av-sub2{display:block}
+.rv-info{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;margin-left:8px;border-radius:50%;border:1px solid #CFCBC2;background:#fff;color:#5C5A55;font:700 11px/1 inherit;cursor:pointer;vertical-align:2px;padding:0}
+.av-card.rv-exp .rv-info{background:#00635F;border-color:#00635F;color:#fff}
+#entPainel .ep-mais{display:block;width:100%;margin:0 0 14px;padding:12px;text-align:center}
+#entPainel .ep-fechar{display:none}
+#entPainel.ep-tudo .ep-fechar{display:inline}
+#entPainel.ep-tudo .ep-abrir{display:none}
+#entPainel:not(.ep-tudo) .ep-resto,#entPainel:not(.ep-tudo) #entPainelCruz{display:none}
 </style>
 </head>
 <body onload="rvPintarLogos()">
@@ -719,11 +741,11 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
   </div>
 
   <!-- TABS VENDEDOR -->
-  <div class="rv-selo">PAINEL v68</div>
+  <div class="rv-selo">PAINEL v70</div>
   <div class="tabs-wrap">
   <div class="tabs hidden" id="vendTabs">
     <button class="tab-btn active" onclick="tab(this,'vt-meumes')"><i class=ic-grafico></i> Meu Mês</button>
-    <button class="tab-btn" onclick="tab(this,'vt-dashboard')"><i class=ic-tendencia></i> Meu Dashboard</button>
+    <button class="tab-btn" onclick="tab(this,'vt-dashboard')"><i class=ic-tendencia></i> Carteira e prêmio</button>
     <button class="tab-btn" onclick="tab(this,'vt-vendas')"><i class=ic-dinheiro></i> Minhas Vendas</button>
     <button class="tab-btn" onclick="tab(this,'vt-bonificacoes')"><i class=ic-trofeu></i> Bonificações</button>
     <button class="tab-btn" onclick="tab(this,'vt-orcamentos')"><i class=ic-documento></i> Meus Orçamentos</button>
@@ -749,17 +771,6 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-hd"><h3 class="card-title">Progresso da Meta</h3><span id="d-farol"></span></div>
-      <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
-      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px">
-        <span id="progLabel">0%</span><span id="progValues">R$ 0 / R$ 400k</span>
-      </div>
-      <div style="display:flex;gap:10px;margin-top:16px">
-        <input id="metaInput" type="number" placeholder="ex: 400000" style="flex:1;max-width:200px;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit">
-        <button class="btn btn-teal" onclick="updateMeta()">Atualizar Meta</button>
-      </div>
-    </div>
 
     <div class="metrics">
       <div class="metric metric-top"><div class="metric-lbl">Vendas no Mês</div><div class="metric-val" id="m-qtd">0</div></div>
@@ -805,7 +816,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
   <div id="t-avista" class="tab-pane">
     <div class="vg-topo">
       <div>
-        <h2 class="vg-titulo">Gestão à vista</h2>
+        <h2 class="vg-titulo">Análise do mês</h2>
         <div class="vg-sub" id="avSub">—</div>
       </div>
     </div>
@@ -844,6 +855,15 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
       <span class="vg-pill" id="vgPill">—</span>
     </div>
 
+    <div class="vg-card" id="vgDecCard" style="margin-bottom:18px">
+      <div style="display:flex;align-items:center;gap:7px">
+        <h3 class="vg-card-tit">Exige sua decisão</h3>
+        <span class="vg-tag">HOJE</span>
+      </div>
+      <div class="vg-sub" id="vgAcaoSub" style="margin-bottom:8px">—</div>
+      <div id="vgAcoes"></div>
+    </div>
+
     <div class="vg-card" id="vgVrCard" style="display:none;margin-bottom:18px">
       <h3 class="vg-card-tit">Vendido x Recebido</h3>
       <div class="vg-sub" id="vgVrSub">—</div>
@@ -865,14 +885,6 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
         <h3 class="vg-card-tit" id="vgRankTit">Ranking da equipe</h3>
         <div class="vg-sub" style="margin-bottom:16px">Faturamento por vendedor</div>
         <div id="vgRank"></div>
-      </div>
-      <div class="vg-card">
-        <div style="display:flex;align-items:center;gap:7px">
-          <h3 class="vg-card-tit">Exige sua decisão</h3>
-          <span class="vg-tag">HOJE</span>
-        </div>
-        <div class="vg-sub" id="vgAcaoSub" style="margin-bottom:8px">—</div>
-        <div id="vgAcoes"></div>
       </div>
     </div>
 
@@ -1035,7 +1047,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
 
   <!-- ===================== ENTREGAS PENDENTES ===================== -->
   <!-- v64: leitura do App de Entrega dentro do painel (so ADM) -->
-  <div id="t-entregas-gestao" class="tab-pane"><div id="entPainel"><div id="entPainelTopo"></div><div id="entPainelCruz"></div><div id="entAVista"></div><div id="entPainelProva"></div></div></div>
+  <div id="t-entregas-gestao" class="tab-pane"><div id="entPainel"><div id="entPainelTopo"></div><div id="entPainelProva"></div><div id="entAVista"></div><div id="entPainelCruz"></div></div></div>
 
   <div id="t-entregas-pend" class="tab-pane">
     <div class="alert alert-info"><i class=ic-caminhao></i> Todas as vendas do mês que ainda não viraram entrega. Gere a entrega nas que precisam — aparece na hora no app da equipe, atribuída ao motorista e data. Nas de retirada na loja, clique <i class=ic-loja></i> Retirada para tirar da fila.</div>
@@ -1398,6 +1410,19 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
   <div id="t-config" class="tab-pane">
     <div class="alert alert-info"><i class=ic-config></i> Parâmetros salvos automaticamente. Ajuste conforme a maturidade da equipe — sem precisar alterar o código.</div>
 
+    <!-- v70: a meta saiu do Dashboard antigo e mora aqui -->
+    <div class="card">
+      <div class="card-hd"><h3 class="card-title">Meta da loja no mês</h3><span id="d-farol"></span></div>
+      <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px">
+        <span id="progLabel">0%</span><span id="progValues">R$ 0 / R$ 400k</span>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:16px">
+        <input id="metaInput" type="number" placeholder="ex: 400000" style="flex:1;max-width:200px;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit">
+        <button class="btn btn-teal" onclick="updateMeta()">Atualizar Meta</button>
+      </div>
+    </div>
+
     <!-- PÓS-VENDA -->
     <div class="card">
       <div class="card-hd"><h3 class="card-title">Pós-venda & Elegibilidade</h3></div>
@@ -1493,8 +1518,8 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
       <div id="vdCartDica" style="font-size:12px;color:var(--muted);margin-top:10px"></div>
       <div id="vdRegraPremio" style="display:none;margin-top:12px;padding:10px 12px;border-radius:8px;font-size:13px"></div>
     </div>
-    <div id="vdAVista"></div>
-    <div class="big-meta">
+    <div id="vdAVista" class="vd-dup"></div>
+    <div class="big-meta vd-dup">
       <div class="big-card big-card-teal">
         <div class="big-card-lbl"><i class=ic-dinheiro></i> Minhas Vendas (Mês)</div>
         <div class="big-card-val" id="vd-vendas">R$ 0</div>
@@ -1508,7 +1533,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
       </div>
     </div>
 
-    <div class="card">
+    <div class="card vd-dup">
       <div class="card-hd"><h3 class="card-title">Minha Meta do Mês</h3><span id="vd-faixaAtual" class="badge b-blue">—</span></div>
       <div class="prog-bar"><div class="prog-fill" id="vd-progFill" style="width:0%"></div></div>
       <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px">
@@ -1535,7 +1560,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
       </div>
     </div>
 
-    <div class="metrics">
+    <div class="metrics vd-dup">
       <div class="metric metric-top"><div class="metric-lbl">Ticket Médio</div><div class="metric-val" id="vd-ticket">R$ 0</div></div>
       <div class="metric metric-top-orange"><div class="metric-lbl">Orçamentos Abertos</div><div class="metric-val" style="color:var(--orange)" id="vd-orccount">0</div></div>
       <div class="metric metric-top-green"><div class="metric-lbl">Convertidos</div><div class="metric-val" style="color:var(--success)" id="vd-convcount">0</div></div>
@@ -5678,9 +5703,9 @@ function renderClientes(){
 // entao todo comportamento que ja existia continua valendo.
 var RV_SECOES=[
   {id:'visao', nome:'Visão geral', ico:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
-   telas:[['t-avista','Gestão à vista'],['t-leitura','Leitura da gestão'],['t-visao','Resumo do mês']]},
+   telas:[['t-visao','Resumo'],['t-avista','Análise do mês']]},
   {id:'vendas', nome:'Vendas', ico:'<path d="m3 17 6-6 4 4 7-7"/><path d="M15 8h5v5"/>',
-   telas:[['t-dash','Painel do mês'],['t-resumo','Resumo anual'],['t-clientes','Clientes'],['t-vendas-geral','Vendas e pós-venda'],['t-funil-leads','Orçamentos']]},
+   telas:[['t-funil-leads','Orçamentos'],['t-vendas-geral','Vendas e pós-venda'],['t-clientes','Clientes'],['t-resumo','Resumo anual']]},
   {id:'entregas', nome:'Entregas', ico:'<path d="M3 7h10v9H3z"/><path d="M13 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
    telas:[['t-entregas-pend','Entregas pendentes']]},
   {id:'financeiro', nome:'Financeiro', ico:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>',
@@ -5809,7 +5834,8 @@ var _VG_SVG={
   cartao:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>',
   papel:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/>',
   alerta:'<path d="M12 4.5 2.8 19.5h18.4z"/><path d="M12 10v4"/><path d="M12 17h.01"/>',
-  subindo:'<path d="m3 17 6-6 4 4 7-7"/><path d="M15 8h5v5"/>'
+  subindo:'<path d="m3 17 6-6 4 4 7-7"/><path d="M15 8h5v5"/>',
+  camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'
 };
 // meses do intervalo escolhido (ou so o mes corrente)
 function _vgMeses(){
@@ -6108,19 +6134,19 @@ function _exEscada(base){
   var rodape=prox
     ? ('<div class="ex-prox">Faltam <strong>'+fmt(prox.min-base)+'</strong> de venda para chegar na faixa <strong>'+_vgEsc(prox.nome)+'</strong> ('+rvPctFaixa(prox.pct)+').</div>')
     : (atual?'<div class="ex-prox">Você está na faixa máxima da tabela.</div>':'');
-  return '<div class="ex-bloco"><div class="ex-tit">A escada das faixas</div>'+
-    '<div class="ex-escada">'+linhas+'</div>'+rodape+'</div>';
+  return '<div class="ex-bloco"><details class="ex-det"><summary class="ex-tit">Ver a escada das faixas</summary>'+
+    '<div class="ex-escada">'+linhas+'</div></details>'+rodape+'</div>';
 }
 function _exRegra(){
   return '<div class="ex-regra">'+
-    '<div class="ex-tit">Como o seu prêmio é calculado</div>'+
+    '<details class="ex-det"><summary class="ex-tit">Como o seu prêmio é calculado</summary>'+
     '<ol class="ex-ol">'+
     '<li><strong>A sua faixa sai do que você VENDEU no mês.</strong> É o que depende de você: fechar a venda. No dia em que você fecha, já sabe qual faixa conquistou.</li>'+
     '<li><strong>O pagamento sai do que ENTROU no caixa no mês.</strong> A loja só paga sobre dinheiro que recebeu de verdade.</li>'+
     '<li><strong>O que ainda não entrou não se perde.</strong> Quando o cliente pagar, aquele valor vira prêmio no mês do pagamento, pela faixa daquele mês.</li>'+
     '</ol>'+
     '<div class="ex-nota">Nenhuma venda é paga duas vezes, e nenhuma venda deixa de ser paga. O que muda é só o mês em que o prêmio cai.</div>'+
-    '</div>';
+    '</details></div>';
 }
 function _exConta(p){
   if(!p.faixa||!(p.recebido>0)){
@@ -6491,6 +6517,49 @@ function _lgVendedoresAtivos(){
   return out;
 }
 
+// v69: entregas com prova incompleta (foto faltando ou nota de outro pedido) — so ADM
+function rvEntregasSemProva(){
+  if(!rvEhAdmin()||typeof rvEntPainel==='undefined'||!rvEntPainel.problemas)return [];
+  var linhas=[];
+  try{Object.keys(_allData||{}).forEach(function(m){var d=_allData[m];if(d&&d.entregas)linhas=linhas.concat(d.entregas);});}catch(e){linhas=[];}
+  try{return rvEntPainel.problemas(linhas,currentMonth)||[];}catch(e){console.error('[rvEntregasSemProva]',e);return [];}
+}
+function rvAbrirProva(){try{rvEntPainel.filtroProva('falta');}catch(e){}vgIrPara('t-entregas-gestao');}
+// v70: abre/fecha o "o que fazer" de um ponto da lista de decisao
+function vgDecAbrir(i){var d=document.getElementById('vgDec'+i);if(d)d.style.display=(d.style.display==='none')?'block':'none';}
+// v70: cartao que so diria "nada aqui" sai da tela (silencio ja e a resposta)
+function rvEsconderVazios(){
+  [['vgAprovCard','vgAprov'],['vgFornCard','vgForn'],['vgParadosCard','vgParados']].forEach(function(p){
+    var c=document.getElementById(p[0]),l=document.getElementById(p[1]);if(!c||!l)return;
+    c.style.display=l.children.length?'':'none';
+  });
+  var rc=document.getElementById('vgReceberCard'),rl=document.getElementById('vgReceber');
+  if(rc&&rl&&!rl.children.length)rc.style.display='none';
+}
+// v70: "o que mudou" (antes so na Leitura da gestao) vira o topo da Analise do mes
+function rvMudouHtml(){
+  var html='';
+  var M=rvMudou();
+  if(M){
+    html+='<h3 class="card-title" style="margin:0 0 4px">O que mudou</h3>'+
+      '<div class="vg-sub" style="margin-bottom:12px">'+_vgEsc(MLAB[M.para]||M.para)+' comparado com '+_vgEsc(MLAB[M.de]||M.de)+'</div>'+
+      '<div class="lg-mud">';
+    M.linhas.forEach(function(L){
+      var dif=L.atual-L.ant;
+      var subiu=dif>0.0001, desceu=dif<-0.0001;
+      var bom=(L.bom==='cima')?subiu:desceu;
+      var cor=(!subiu&&!desceu)?'var(--muted)':(bom?'#17795E':'#B4271F');
+      var seta=(!subiu&&!desceu)?'—':(subiu?'▲':'▼');
+      var val=(L.tipo==='rs')?fmtShort(L.atual):(L.atual+'%');
+      var d=(L.tipo==='rs')?fmtShort(Math.abs(dif)):(Math.abs(Math.round(dif))+' p.p.');
+      html+='<div class="lg-mud-i"><span class="lg-mud-r">'+L.rot+'</span>'+
+        '<b>'+val+'</b>'+
+        '<span style="color:'+cor+';font-size:12px;font-weight:600">'+seta+' '+((!subiu&&!desceu)?'igual':d)+'</span></div>';
+    });
+    html+='</div>';
+  }
+  return html;
+}
 // ---- o motor: devolve a lista de alertas ja ordenada por dinheiro ----
 function rvAlertas(){
   var A=[],m=currentMonth;
@@ -6510,7 +6579,7 @@ function rvAlertas(){
       corpo:'Dia '+du.passados+' de '+du.total+' dias úteis. Vendido até agora: <strong>'+fmt(vendido)+'</strong>. '+
             'Nesse passo o mês fecha em <strong>'+fmt(proj)+'</strong>, contra meta de '+fmt(meta)+'.',
       decisao:'Faltam '+fmt(faltaMeta)+' — são '+fmt(porDia)+' por dia útil nos '+du.faltam+' dias que sobram. Decida hoje o que muda: puxar a carteira parada, campanha de um produto, ou aceitar e ajustar a meta.',
-      tela:'t-dash'});
+      tela:'t-avista'});
   }
 
   // 2) concentracao em um vendedor
@@ -6633,6 +6702,17 @@ function rvAlertas(){
         decisao:'Pela regra do prêmio, isso tira a elegibilidade. Mande limpar a carteira — fechar ou marcar como perdido com motivo — antes do fim do mês.',
         tela:'t-funil-leads'});
     }
+  }
+
+  // 9) entrega sem prova (v69) — regra igual a do e-mail diario
+  var semProva=rvEntregasSemProva();
+  if(semProva.length){
+    var trocas=semProva.filter(function(x){return x.troca;}).length;
+    A.push({id:'prova',nivel:'alto',dinheiro:0,titulo:'Entrega sem prova completa',
+      corpo:'<strong>'+semProva.length+' entrega(s)</strong> com foto faltando'+(trocas?(' ou com <strong>nota de outro pedido</strong> ('+trocas+')'):'')+'.<br>'+
+            '<span style="color:var(--muted)">'+semProva.slice(0,4).map(function(x){return _vgEsc(x.os+' '+x.cliente);}).join(' · ')+(semProva.length>4?' …':'')+'</span>',
+      decisao:'Sem foto não há como provar o que saiu e o que o cliente recebeu. Cobre a equipe no mesmo dia, enquanto a foto ainda está no celular.',
+      tela:'t-entregas-gestao'});
   }
 
   A.sort(function(a,b){
@@ -6767,6 +6847,7 @@ function rvRenderVr(meses,periodo){
 function renderVisao(){
   if(!document.getElementById('vgHeroVal'))return;
   var meses=_vgMeses(), periodo=(_vgModo==='periodo');
+  var _tv=document.getElementById('t-visao');if(_tv){if(periodo)_tv.classList.add('vg-periodo');else _tv.classList.remove('vg-periodo');}
 
   // ---------- o que SOMA ----------
   var fat=0, qtd=0, rtPago=0, bnPago=0, pedPagoVal=0, orcTot=0, orcConv=0;
@@ -6870,20 +6951,45 @@ function renderVisao(){
   var itens=[
     {n:semEnt, cor:'#A04F00', ico:_VG_SVG.caminhao, tx:'Vendas sem entrega agendada', aba:'t-entregas-pend'},
     {n:par,    cor:'#A04F00', ico:_VG_SVG.alerta,   tx:'Entregas com pendência aberta', aba:'t-entregas-pend'},
+    {n:rvEntregasSemProva().length, cor:'#B4271F', ico:_VG_SVG.camera, tx:'Entregas sem prova completa', aba:'t-entregas-gestao', cmd:'rvAbrirProva()', k:'prova'},
+    {n:(S.pedidos||[]).filter(function(p){return p&&p.status==='Solicitado';}).length, cor:'#A04F00', ico:_VG_SVG.cartao, tx:'Pedidos de cliente ainda não feitos na fábrica', aba:'t-pedidos', k:'pedSolic'},
     {n:pedAberto.length, cor:'#B4271F', ico:_VG_SVG.cartao, tx:'Pedidos a pagar ao fornecedor', aba:'t-pedidos'},
-    {n:orcParados, cor:'#5C5A55', ico:_VG_SVG.papel, tx:'Orçamentos parados há mais de 7 dias', aba:'t-funil-leads'},
-    {n:(S.orcamentos||[]).filter(function(o){return rvOrcAberto(o)&&o.aguardando==='gestao';}).length, cor:'#B4271F', ico:_VG_SVG.alerta, tx:'Orçamentos esperando aprovação da gestão', aba:'t-funil-leads', cmd:"document.getElementById('vgAprovCard').scrollIntoView({behavior:'smooth'})"},
+    {n:orcParados, cor:'#5C5A55', ico:_VG_SVG.papel, tx:'Orçamentos parados há mais de 7 dias', aba:'t-funil-leads', k:'orcParados'},
+    {n:(S.orcamentos||[]).filter(function(o){return rvOrcAberto(o)&&o.aguardando==='gestao';}).length, cor:'#B4271F', ico:_VG_SVG.alerta, tx:'Orçamentos esperando aprovação da gestão', aba:'t-funil-leads', k:'aprov', cmd:"document.getElementById('vgAprovCard').scrollIntoView({behavior:'smooth'})"},
     {n:pvSemana, cor:'#A04F00', ico:_VG_SVG.relogio, tx:'Pós-venda ainda em aberto', aba:'t-vendas-geral'}
   ];
+  // v70: UMA lista so. Para o ADM entram os pontos da antiga "Leitura da gestao" (com o que fazer),
+  // e saem da contagem os itens que esses pontos ja cobrem — antes as duas listas discordavam.
+  var _alertas=[];
+  if(rvEhAdmin()){try{_alertas=rvAlertas()||[];}catch(e){console.error('rvAlertas',e);_alertas=[];}}
+  var _cob={};_alertas.forEach(function(a){_cob[a.id]=1;});
+  itens=itens.filter(function(i){
+    if(i.k==='orcParados'&&_cob.parados)return false;
+    if(i.k==='aprov'&&_cob.aprovacao)return false;
+    if(i.k==='prova'&&_cob.prova)return false;
+    return true;
+  });
+  var _vis=itens.filter(function(i){return i.n>0;});
   var totAcao=itens.reduce(function(a,i){return a+i.n;},0);
-  document.getElementById('vgAcaoSub').textContent=totAcao>0
-    ? totAcao+' itens parados esperando você'
-    : 'Nada parado esperando você';
-  document.getElementById('vgAcoes').innerHTML=itens.filter(function(i){return i.n>0;}).map(function(i){
+  document.getElementById('vgAcaoSub').textContent=_alertas.length
+    ? (_alertas.length+_vis.length)+' ponto'+((_alertas.length+_vis.length)===1?'':'s')+' esperando você. Os primeiros pesam mais em dinheiro; toque para ver o que fazer.'
+    : (totAcao>0?totAcao+' itens parados esperando você':'Nada parado esperando você');
+  var _icoA={prova:_VG_SVG.camera,parados:_VG_SVG.papel,caixa:_VG_SVG.cartao,ritmo:_VG_SVG.subindo,aprovacao:_VG_SVG.relogio};
+  var _hA=_alertas.map(function(x,i){
+    var ir=(x.id==='prova')?'rvAbrirProva()':('vgIrPara(\''+x.tela+'\')');
+    return '<div class="vg-dec">'+
+      '<button type="button" class="vg-acao" onclick="vgDecAbrir('+i+')">'+
+      _vgIcone(x.nivel==='alto'?'#B4271F':'#A04F00',_icoA[x.id]||_VG_SVG.alerta)+'<span class="vg-acao-tx">'+x.titulo+'</span>'+
+      '<span class="vg-acao-n vg-acao-rs">'+(x.dinheiro>0?fmtShort(x.dinheiro):'ver')+'</span></button>'+
+      '<div class="vg-dec-det" id="vgDec'+i+'" style="display:none">'+x.corpo+
+      '<div class="vg-dec-o"><strong>O que fazer:</strong> '+x.decisao+'</div>'+
+      '<button type="button" class="btn btn-sm btn-ghost" onclick="'+ir+'">Ver na tela →</button></div></div>';
+  }).join('');
+  document.getElementById('vgAcoes').innerHTML=(_hA+_vis.map(function(i){
     return '<button type="button" class="vg-acao" onclick="'+(i.cmd||('vgIrPara(\''+i.aba+'\')'))+'">'+
       _vgIcone(i.cor,i.ico)+'<span class="vg-acao-tx">'+i.tx+'</span>'+
       '<span class="vg-acao-n">'+i.n+'</span></button>';
-  }).join('')||'<div class="vg-vazio">Tudo em dia.</div>';
+  }).join(''))||'<div class="vg-vazio">Tudo em dia.</div>';
 
   try{rvRenderAprov();}catch(e){console.error('rvRenderAprov',e);}
   try{rvRenderEquipe();}catch(e){console.error('rvRenderEquipe',e);}
@@ -6952,6 +7058,7 @@ function renderVisao(){
   } else {
     card.style.display='none';
   }
+  try{rvEsconderVazios();}catch(e){console.error('rvEsconderVazios',e);}
 }
 // ===== v45: QUADROS DA GESTAO =====
 function rvRenderAprov(){
@@ -7203,6 +7310,7 @@ function _avNomeCurto(n){
   // no celular o sobrenome nao cabe e vira reticencia: mostra o primeiro nome
   var p=String(n||'').trim().split(/\s+/);
   if(p.length<2)return n;
+  if(!/^[A-ZÀ-Ý]/.test(p[1]))return n; // v70: "Em aberto", "Viraram venda" nao sao nome de pessoa
   return p[0]+' '+p[1].charAt(0)+'.';
 }
 function rvGBarraH(itens,o){
@@ -7847,6 +7955,7 @@ function renderAVista(){
       sub:(entPct===null?'nenhuma entrega registrada para as vendas do mês':(entOk+' de '+ents+' entregas do mês concluídas'+(entOc?('<br><span class="av-mudo">'+entOc+' com pendência aberta</span>'):'')))})+'</div>';
   h+='</div>';
 
+  if(rvEhAdmin()){var _mu='';try{_mu=rvMudouHtml();}catch(e){_mu='';}if(_mu)h='<div class="av-card">'+_mu+'</div>'+h;}
   el.innerHTML=h;
   var sub=document.getElementById('avSub');
   if(sub)sub.textContent=(MLAB[m]||m)+' · dia útil '+du.passados+' de '+du.total+' · '+du.faltam+' pela frente';
@@ -8000,6 +8109,7 @@ function _avNomeCurto(n){
   // no celular o sobrenome nao cabe e vira reticencia: mostra o primeiro nome
   var p=String(n||'').trim().split(/\s+/);
   if(p.length<2)return n;
+  if(!/^[A-ZÀ-Ý]/.test(p[1]))return n; // v70: "Em aberto", "Viraram venda" nao sao nome de pessoa
   return p[0]+' '+p[1].charAt(0)+'.';
 }
 function rvGBarraH(itens,o){
@@ -8463,6 +8573,7 @@ function renderAVistaEnt(){
       sub:(pctFoto===null?'nenhuma entrega finalizada ainda neste mês':
         ((fin.length-semFoto)+' de '+fin.length+' finalizadas com foto'+(semFoto?('<br><span class="av-mudo">'+semFoto+' sem foto — a regra da loja não deixa fechar sem</span>'):'')))})+'</div>';
   h+='</div>';
+  h+='<button type="button" class="ep-bt ep-mais" onclick="rvEntPainelMais()"><span class="ep-abrir">Ver análise completa</span><span class="ep-fechar">Fechar análise completa</span></button><div class="ep-resto">';
 
   /* 1a) v65: conferencia da carga e retrabalho */
   h+=_avConferencia(es);
@@ -8614,13 +8725,14 @@ function renderAVistaEnt(){
        (rb.reposicao?(' · '+_pl(rb.reposicao,'reposição','reposições')):'')+(rb.devolvido?(' · '+_pl(rb.devolvido,'devolvida','devolvidas')):'')+
        ' — frete gasto sem venda nova atrás.</div>'):'')+
      '</div>';
+  h+='</div>';
 
   el.innerHTML=h;
 }
 /* v68: prova da entrega — fotos e nota lida, entrega por entrega (so ADM) */
 var FOTOS_URL='https://script.google.com/macros/s/AKfycbx7dpAi7YnEOE8mngPPqJ9DlHLmBE0Z1FDgtXRZ_jyn20QQx7qR7DliZH6yduVTPcQc/exec';
 var _PV_TIPOS=[['nota','Nota da saída'],['carga','Carga montada'],['entrega','Produtos entregues'],['assinada','Nota assinada']];
-var _pvLista=[], _pvFiltro='todas';
+var _pvLista=[], _pvFiltro='falta';
 function _pvNome(k){for(var i=0;i<_PV_TIPOS.length;i++)if(_PV_TIPOS[i][0]===k)return _PV_TIPOS[i][1];return k;}
 function _pvProva(e){
   var x=extDe(e), f=x.fotos||{}, ret=ehRetirada(e), fin=_entFin(e);
@@ -8683,6 +8795,19 @@ function _pvHtml(){
   if(!es.length)return h+'<div class="av-vazio">Nenhuma entrega com problema.</div></div>';
   h+=es.map(_pvLinha).join('');
   return h+'</div>';
+}
+/* v69: conta (e lista) as entregas com prova incompleta direto das linhas da planilha.
+   Mesmo recorte da Gestao das entregas: o mes + o que ficou em aberto de meses anteriores. */
+function _pvProblemas(linhas,mes){
+  var ci=mesIdx(mes), out=[];
+  (linhas||[]).forEach(function(r){
+    if(!r||String(r.id)===CFG_ID)return;
+    var fin=(String(r.finalizada).toLowerCase()==='sim'||r.finalizada===true);
+    if(!(String(r.mes)===String(mes)||(!fin&&mesIdx(r.mes)<ci)))return;
+    var e=portaParaEntrega(r), p=_pvProva(e);
+    if(p.saiu&&p.ruim)out.push({os:e.os||'',cliente:e.cliente||'',troca:p.troca,falta:p.falta.length});
+  });
+  return out;
 }
 function _pvRender(){var el=document.getElementById('entPainelProva');if(!el)return;try{el.innerHTML=_pvHtml();}catch(err){console.error('[entPainel prova]',err);el.innerHTML='';}}
 function _pvFiltrar(f){_pvFiltro=(f==='falta')?'falta':'todas';_pvRender();}
@@ -8816,7 +8941,7 @@ function _carregar(cb,forcar){
     function(res){if(!res||!res.ok){fim(false,(res&&res.erro)||'sem resposta');return;}_bruto=res.dados||{};_quando=Date.now();fim(true);},
     function(err){fim(false,'sem conexão');});
 }
-return {carregar:_carregar,render:_render,quando:function(){return _quando;},temDados:function(){return !!_bruto;},mes:function(){return curMonth;},abrirLinha:_pvAbrir,verFoto:_pvVer,filtroProva:_pvFiltrar};
+return {carregar:_carregar,render:_render,quando:function(){return _quando;},temDados:function(){return !!_bruto;},mes:function(){return curMonth;},abrirLinha:_pvAbrir,verFoto:_pvVer,filtroProva:_pvFiltrar,problemas:_pvProblemas};
 })();
 
 var _rvEntPainelMes='';
@@ -8859,6 +8984,29 @@ function rvEntPainelAbrir(forcar){
   if(sel)sel.addEventListener('change',function(){if(aberta())rvEntPainelAbrir(false);});
   setInterval(function(){if(aberta()&&_rvEntPainelMes&&_rvEntPainelMes!==currentMonth)rvEntPainelAbrir(false);},2000);
 })();
+
+// v70: explicacao vira um "?" ao lado do titulo — aparece so quando a pessoa pede
+function rvInfo(b){var c=b;while(c&&!(c.classList&&c.classList.contains('av-card')))c=c.parentNode;if(c)c.classList.toggle('rv-exp');}
+function rvInfoBotoes(root){
+  if(!root)return;
+  var cs=root.querySelectorAll('.av-card');
+  for(var i=0;i<cs.length;i++){
+    var c=cs[i];if(!c.querySelector('.av-sub2'))continue;
+    var t=c.querySelector('.av-tit');if(!t||t.querySelector('.rv-info'))continue;
+    var b=document.createElement('button');b.type='button';b.className='rv-info';b.setAttribute('aria-label','O que é isto?');b.textContent='?';
+    b.onclick=function(){rvInfo(this);};
+    t.appendChild(b);
+  }
+}
+(function(){
+  if(typeof MutationObserver==='undefined')return;
+  ['avCorpo','entPainel'].forEach(function(id){
+    var el=document.getElementById(id);if(!el)return;
+    new MutationObserver(function(){rvInfoBotoes(el);}).observe(el,{childList:true,subtree:true});
+  });
+})();
+// v70: Gestao das entregas — analise completa so quando pedir
+function rvEntPainelMais(){var p=document.getElementById('entPainel');if(p)p.classList.toggle('ep-tudo');}
 </script>
 </body>
 </html>
