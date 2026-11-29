@@ -630,6 +630,10 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
 #entPainel.ep-tudo .ep-fechar{display:inline}
 #entPainel.ep-tudo .ep-abrir{display:none}
 #entPainel:not(.ep-tudo) .ep-resto,#entPainel:not(.ep-tudo) #entPainelCruz{display:none}
+/* ===== versao visivel ===== */
+.rv-selo{display:none!important}
+.rv-ver-login{text-align:center;font-size:12px;font-weight:600;color:#5C5A55;margin:-4px 0 16px;letter-spacing:.02em}
+.rv-ver-top{display:inline-block;font-size:11px;font-weight:600;color:#5C5A55;background:#F1EFEA;border-radius:999px;padding:3px 8px;margin-right:6px;white-space:nowrap;vertical-align:middle}
 </style>
 </head>
 <body onload="rvPintarLogos()">
@@ -642,6 +646,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
         <img id="loginLogoImg" src="" alt="Revestir — Construção e Acabamento" style="display:block;height:54px;width:auto;margin:0 auto">
       </div>
       <p class="login-sub">Dashboard de Vendas</p>
+      <p class="rv-ver rv-ver-login"></p>
       <!-- v67: aparelho com login salvo pergunta antes de entrar -->
       <div id="loginConfirma" class="hidden">
         <div class="confirma-user">
@@ -704,7 +709,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
       <span>Olá, <strong id="hUser"></strong></span>
       <span id="hRole" class="badge b-blue"></span>
       <button class="btn-ghost" style="padding:6px 12px;font-size:12px;margin-right:4px" onclick="recarregarDaNuvem(this)" title="Atualizar dados (busca da nuvem)"><i class=ic-atualizar></i></button>
-      <button class="btn-out" onclick="logout()">Sair</button>
+      <span class="rv-ver rv-ver-top"></span><button class="btn-out" onclick="logout()">Sair</button>
     </div>
   </div>
 
@@ -741,7 +746,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
   </div>
 
   <!-- TABS VENDEDOR -->
-  <div class="rv-selo">PAINEL v70</div>
+  <div class="rv-selo">PAINEL v71</div>
   <div class="tabs-wrap">
   <div class="tabs hidden" id="vendTabs">
     <button class="tab-btn active" onclick="tab(this,'vt-meumes')"><i class=ic-grafico></i> Meu Mês</button>
@@ -9007,6 +9012,14 @@ function rvInfoBotoes(root){
 })();
 // v70: Gestao das entregas — analise completa so quando pedir
 function rvEntPainelMais(){var p=document.getElementById('entPainel');if(p)p.classList.toggle('ep-tudo');}
+// versao visivel: le o selo e escreve "Versao vNN" na tela de entrar e ao lado do Sair
+function rvMostrarVersao(){
+  var s=document.querySelector('.rv-selo');var m=s?/v\d+/.exec(s.textContent||''):null;var v=m?m[0]:'';
+  if(!v)return;
+  var a=document.querySelectorAll('.rv-ver');
+  for(var i=0;i<a.length;i++)a[i].textContent=(a[i].className.indexOf('rv-ver-login')>=0?'Versão ':'')+v;
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',rvMostrarVersao);else rvMostrarVersao();
 </script>
 </body>
 </html>
