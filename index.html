@@ -634,6 +634,25 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
 .rv-selo{display:none!important}
 .rv-ver-login{text-align:center;font-size:12px;font-weight:600;color:#5C5A55;margin:-4px 0 16px;letter-spacing:.02em}
 .rv-ver-top{display:inline-block;font-size:11px;font-weight:600;color:#5C5A55;background:#F1EFEA;border-radius:999px;padding:3px 8px;margin-right:6px;white-space:nowrap;vertical-align:middle}
+
+/* ===== v72: tela do vendedor enxuta ===== */
+#vt-vendas .vd-dup{display:none}
+#vt-dashboard .big-meta:not(.vd-dup) .big-card-orange{display:none}
+#vt-dashboard .big-meta:not(.vd-dup){grid-template-columns:1fr}
+#vmCorpo .vm-explica{display:none}
+#vmCorpo:not(.vm-tudo) .vm-ext{display:none}
+.rv-mais-bt{display:block;width:100%;margin:0 0 14px;padding:12px;border:1px solid var(--rv-linha,#E5E3DE);border-radius:10px;background:#fff;color:#141413;font:600 13px/1.3 inherit;cursor:pointer;text-align:center}
+.rv-mais-bt .rv-fechar{display:none}
+#vmCorpo.vm-tudo .rv-mais-bt .rv-fechar{display:inline}
+#vmCorpo.vm-tudo .rv-mais-bt .rv-abrir{display:none}
+.rv-dobra:not(.aberta)>:not(.card-hd){display:none!important}
+.rv-dobra:not(.aberta)>.card-hd{margin-bottom:0;border-bottom:0;padding-bottom:0}
+.rv-dobra>.card-hd{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rv-dobra-bt{flex:0 0 auto;font:600 12px/1 inherit;color:#00635F;background:#E8F5F3;border:1px solid #9ED6CF;border-radius:999px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+#vt-vendas .alert-info,#vt-pedidos>.alert-info,#vt-bonificacoes>.alert-info,#vt-posvenda>.alert{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;font-size:12.5px;padding:9px 12px}
+#vt-vendas .alert-info.aberto,#vt-pedidos>.alert-info.aberto,#vt-bonificacoes>.alert-info.aberto,#vt-posvenda>.alert.aberto{white-space:normal}
+#vt-dashboard .metric,#vt-bonificacoes .metric,#vt-posvenda .metric{padding:12px 10px}
+#vt-dashboard .metric-val,#vt-bonificacoes .metric-val,#vt-posvenda .metric-val{font-size:20px;margin:4px 0}
 </style>
 </head>
 <body onload="rvPintarLogos()">
@@ -746,7 +765,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
   </div>
 
   <!-- TABS VENDEDOR -->
-  <div class="rv-selo">PAINEL v71</div>
+  <div class="rv-selo">PAINEL v72</div>
   <div class="tabs-wrap">
   <div class="tabs hidden" id="vendTabs">
     <button class="tab-btn active" onclick="tab(this,'vt-meumes')"><i class=ic-grafico></i> Meu Mês</button>
@@ -1559,7 +1578,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
         <div class="big-card-sub" id="vd-posicao-sub">de 0 vendedores</div>
       </div>
       <div class="big-card big-card-orange">
-        <div class="big-card-lbl"><i class=ic-nota></i> Minhas vendas novas no mês</div>
+        <div class="big-card-lbl"><i class=ic-nota></i> Minhas vendas novas no mês</div><!-- v72: escondido, ja aparece no Meu Mes -->
         <div class="big-card-val" id="vd-gap">—</div>
         <div class="big-card-sub" id="vd-gap-sub">—</div>
       </div>
@@ -1582,7 +1601,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
 
   <!-- ===================== VENDEDOR: MINHAS VENDAS ===================== -->
   <div id="vt-vendas" class="tab-pane">
-    <div class="metrics">
+    <div class="metrics vd-dup">
       <div class="metric metric-top-orange"><div class="metric-lbl">Minhas Vendas</div><div class="metric-val" style="color:var(--orange)" id="vv-total">R$ 0</div></div>
       <div class="metric metric-top"><div class="metric-lbl">Qtd</div><div class="metric-val" id="vv-qtd">0</div></div>
       <div class="metric metric-top"><div class="metric-lbl">Ticket</div><div class="metric-val" id="vv-ticket">R$ 0</div><div style="font-size:11px;color:var(--muted)" id="vv-ticket-sub">por O.S.</div></div>
@@ -1612,7 +1631,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
 
   <!-- ===================== VENDEDOR: ORÇAMENTOS ===================== -->
   <div id="vt-orcamentos" class="tab-pane">
-    <div class="card">
+    <div class="card rv-dobra" id="vorcImportCard">
       <div class="card-hd"><h3 class="card-title">Importar Orçamentos do ERP</h3></div>
       <div class="alert alert-info">No ERP, gere o relatório <strong>Orçamentos do Vendedor</strong>, baixe em <strong>PDF</strong> e importe aqui. Não precisa converter nem renomear nada — o painel lê o seu nome de dentro do arquivo e só aceita o relatório que for seu.</div>
       <div class="field"><label>PDF de Orçamentos</label><input type="file" id="vorcCsvFile" accept=".pdf,.csv,.txt" style="padding:8px"></div>
@@ -1651,7 +1670,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
   <!-- ===================== VENDEDOR: PEDIDOS ===================== -->
   <div id="vt-pedidos" class="tab-pane">
     <div class="alert alert-info"><i class=ic-caixa></i> Aqui aparecem <strong>todos os pedidos da loja</strong> (seus, de colegas e dos gestores) para você acompanhar e avisar o cliente. Você só edita os <strong>seus</strong> enquanto estão "Solicitado". Fluxo: <strong>Solicitado → Pedido → Carregado → Entregue</strong>.</div>
-    <div class="card">
+    <div class="card rv-dobra" id="vpFormCard">
       <div class="card-hd"><h3 class="card-title">Solicitar Pedido ao Gestor</h3></div>
       <div class="form-row">
         <div class="field"><label>Produto</label><input id="vpProd" type="text" placeholder="Ex: Porcelanato 60x60 Marmo Bege"></div>
@@ -1679,7 +1698,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
 <!-- ===================== VENDEDOR: PÓS-VENDA ===================== -->
   <div id="vt-posvenda" class="tab-pane">
     <div class="alert"><i class=ic-ok></i> Registre e acompanhe dados de pós-venda dos seus clientes. Tudo rastreável pelo nº da O.S.</div>
-    <div class="card">
+    <div class="card rv-dobra" id="vpvFormCard">
       <div class="card-hd"><h3 class="card-title">Registrar/Editar Pós-venda</h3></div>
       <div class="form-row">
         <div class="field"><label>Nº da O.S. (selecione da sua lista)</label><input id="vpvOS" type="text" placeholder="V50265" list="vpvOSList" oninput="carregarPVexistente(this.value)"></div>
@@ -1794,7 +1813,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
       <div class="metric metric-top-green"><div class="metric-lbl">Já Pago</div><div class="metric-val" style="color:var(--success)" id="vbn-pago">R$ 0</div></div>
       <div class="metric metric-top-red"><div class="metric-lbl">Pendente</div><div class="metric-val" style="color:var(--danger)" id="vbn-saldo">R$ 0</div></div>
     </div>
-    <div class="card">
+    <div class="card rv-dobra" id="vbnFormCard">
       <div class="card-hd"><h3 class="card-title">Lançar Venda Bonificada</h3></div>
       <div class="form-row">
         <div class="field"><label>Nº da Venda (ex: V50265)</label><input id="vbnVenda" type="text" placeholder="V50265" oninput="preencherBonifVend(this.value)"></div>
@@ -4943,7 +4962,7 @@ function openPVModal(os){os=osBase(os);const pv=S.posvenda[os]||{};
   document.getElementById('pvProfValor').value=pv.profValor||'';
   document.getElementById('pvModal').classList.remove('hidden');
 }
-function puxarValorVendaPV(){const os=document.getElementById('pvOS').value;const totalVenda=S.vendas.filter(v=>osBase(v.os)===osBase(os)).reduce((s,v)=>s+(v.valor||0),0);document.getElementById('pvProfValor').value=totalVenda.toFixed(2);}
+function puxarValorVendaPV(){const os=document.getElementById('pvOS').value;const totalVenda=S.vendas.filter(v=>osBase(v.os)===osBase(os)).reduce((s,v)=>s+_vgNum(v.valor),0);document.getElementById('pvProfValor').value=totalVenda.toFixed(2);}
 function closePVModal(){document.getElementById('pvModal').classList.add('hidden');}
 function savePV(){const os=osBase(document.getElementById('pvOS').value);const prof=document.getElementById('pvProf').value;const profVal=parseFloat(document.getElementById('pvProfValor').value)||0;const existente=S.posvenda[os]||{};const hoje=hojeISO();
   const followObs=(document.getElementById('pvFollowObs')||{}).value||'';
@@ -4978,7 +4997,7 @@ function exportCSV(tipo){let csv='',fn='';if(tipo==='orcamentos'){csv='Num,Clien
 function renderVendVendas(){
   let my=S.vendas.filter(v=>normStr(v.vendedor)===normStr(me.name));
   if(my.length===0){const p1=normStr(me.name).split(' ')[0];my=S.vendas.filter(v=>{const nV=normStr(v.vendedor).split(' ')[0];return nV===p1&&p1.length>2;});if(my.length>0)console.log(`[FIX] Fallback: ${my.length} vendas`);}
-  const total=my.reduce((s,v)=>s+v.valor,0);const qtd=my.length;
+  const total=my.reduce((s,v)=>s+_vgNum(v.valor),0);const qtd=my.length;
   document.getElementById('vv-total').textContent=fmtShort(total);
   document.getElementById('vv-qtd').textContent=qtd;
   var _tkMv=rvTicketDe(my);   // v60: por O.S., nao por linha de recebimento
@@ -5088,7 +5107,7 @@ function renderVendPV(){
   if(fTxt)lista=lista.filter(v=>(v.os||'').toLowerCase().includes(fTxt)||(v.cliente||'').toLowerCase().includes(fTxt));
   if(fStatus){lista=lista.filter(v=>{const pv=S.posvenda[osBase(v.os)]||{};const comp=pv.fotoStatus==='coletada'&&pv.avalStatus==='coletada'&&pv.follow30==='realizado';const algum=pv.fotoStatus==='coletada'||pv.avalStatus==='coletada'||pv.follow3==='realizado'||pv.follow15==='realizado'||pv.follow30==='realizado';const st=comp?'completo':algum?'parcial':'pendente';return st===fStatus;});}
   document.getElementById('vpvTable').innerHTML=lista.length?lista.map(v=>{const pv=S.posvenda[osBase(v.os)]||{};const completo=pv.fotoStatus==='coletada'&&pv.avalStatus==='coletada'&&pv.follow30==='realizado';const sem=completo?'semafor-green':(pv.fotoStatus==='coletada'||pv.avalStatus==='coletada')?'semafor-yellow':'semafor-red';const linkFoto=pv.fotoLink?`<a href="${pv.fotoLink}" target="_blank" style="color:var(--teal)"><i class=ic-link></i></a>`:'—';const parcInfo=v.parcelas>1?` <span class="badge b-blue" style="font-size:9px">${v.parcelas} faturas</span>`:'';return `<tr><td><span class="semafor ${sem}"></span></td><td><code>${v.os}</code>${parcInfo}</td><td>${v.cliente}</td><td>${pv.fotoStatus==='coletada'?'<i class=ic-ok></i>':'<i class=ic-nao></i>'}</td><td>${linkFoto}</td><td>${pv.avalStatus==='coletada'?'<i class=ic-ok></i>':'<i class=ic-nao></i>'}</td><td>${pv.follow3==='realizado'?'<i class=ic-ok></i>':'<i class=ic-nao></i>'}</td><td>${pv.follow15==='realizado'?'<i class=ic-ok></i>':'<i class=ic-nao></i>'}</td><td>${pv.follow30==='realizado'?'<i class=ic-ok></i>':'<i class=ic-nao></i>'}</td><td><button class="btn btn-sm btn-ghost" onclick="editarVendPV('${v.os}')">Editar</button></td></tr>`;}).join(''):'<tr><td class="empty-row" colspan="10">Nenhuma</td></tr>';}
-function editarVendPV(os){document.getElementById('vpvOS').value=os;carregarPVexistente(os);var _btPV=document.querySelector('[onclick="tab(this,\'vt-posvenda\')"]');if(_btPV)_btPV.click();window.scrollTo(0,0);}
+function editarVendPV(os){rvDobraAbrir('vpvFormCard');document.getElementById('vpvOS').value=os;carregarPVexistente(os);var _btPV=document.querySelector('[onclick="tab(this,\'vt-posvenda\')"]');if(_btPV)_btPV.click();window.scrollTo(0,0);}
 
 // ===== ORÇAMENTO VENDEDOR — modal edição com conversão e nº venda =====
 function openOrcVendModal(id){
@@ -5320,7 +5339,7 @@ function carregarPVexistente(os){
   os=osBase((os||'').trim().toUpperCase());
   const pv=S.posvenda[os];
   // Total da venda desta O.S. (modo principal: o valor da indicacao puxa o total da venda)
-  const totalVenda=S.vendas.filter(v=>osBase(v.os)===osBase(os)).reduce((s,v)=>s+(v.valor||0),0);
+  const totalVenda=S.vendas.filter(v=>osBase(v.os)===osBase(os)).reduce((s,v)=>s+_vgNum(v.valor),0);
   // So age quando a O.S. corresponde a algo real (pos-venda salvo ou venda existente) — evita resetar campos durante a digitacao
   if(!pv && totalVenda<=0) return;
   const d=pv||{};
@@ -7524,9 +7543,9 @@ function renderMeuMes(){
   /* 1. o termometro da MINHA faixa — nunca a meta da loja */
   var h='<div class="av-card">';
   h+='<div class="av-tit">Meu mês</div>';
-  h+='<div class="av-sub2">A faixa é conquistada pelo que você <b>vendeu</b>. O pagamento sai sobre o que <b>entrou no caixa</b>.</div>';
+  h+='<div class="av-sub2 vm-explica">A faixa é conquistada pelo que você <b>vendeu</b>. O pagamento sai sobre o que <b>entrou no caixa</b>.</div>';
   h+=rvGTermo({valor:vend,meta:alvo,ritmoPct:ritmoPct,rotulo:prox?('Vendido — rumo a '+prox.nome):'Vendido no mês'});
-  h+='<div class="av-nota av-mudo">A linha de chegada aqui é a <b>sua próxima faixa</b>, não a meta da loja.</div>';
+  h+='<div class="av-nota av-mudo vm-explica">A linha de chegada aqui é a <b>sua próxima faixa</b>, não a meta da loja.</div>';
   if(prox&&!soc){
     h+='<div class="av-nota" style="color:'+RV_COR_AT+'">Faltam <b>'+fmt(prox.min-vend)+'</b> para '+_vgEsc(prox.nome)+
        ' ('+rvPctFaixa(prox.pct)+')'+(du.faltam>0?(' — <b>'+fmt((prox.min-vend)/du.faltam)+'</b> por dia útil nos '+du.faltam+' que faltam.'):'.')+'</div>';
@@ -7570,7 +7589,7 @@ function renderMeuMes(){
   h+='</div>';
 
   /* 4. meus dias */
-  h+='<div class="av-card"><div class="av-tit">Meus dias de venda</div>'+
+  h+='<div class="av-card vm-ext"><div class="av-tit">Meus dias de venda</div>'+
      '<div class="av-sub2">Quanto você fechou em <b>cada dia</b> do mês. Dia sem venda aparece como risco na base; domingo fica sombreado.</div>'+
      rvGDias(_avPulsoDia(m,nome),{titulo:'minhas vendas por dia',hoje:_avHojeDoMes(m),
        vazio:'Nenhuma venda sua registrada neste mês ainda.'})+'</div>';
@@ -7590,7 +7609,7 @@ function renderMeuMes(){
   /* 6. minha conversao mes a mes */
   var cm=_vmConversaoMeses(6);
   if(cm.length>1){
-    h+='<div class="av-card"><div class="av-tit">Minha conversão mês a mês</div>'+
+    h+='<div class="av-card vm-ext"><div class="av-tit">Minha conversão mês a mês</div>'+
        '<div class="av-sub2">De cada 100 orçamentos seus, quantos viraram venda. É o número que mais mexe no seu resultado.</div>'+
        rvGBarraV(cm,{titulo:'conversão por mês',unidade:'%',unidade1:'%',rotMedia:'média dos meses',vazio:'Ainda não há meses para comparar.'})+'</div>';
   }
@@ -7598,12 +7617,12 @@ function renderMeuMes(){
   /* 7. meu ticket mes a mes */
   var tm=_vmTicketMeses(6);
   if(tm.length>1){
-    h+='<div class="av-card"><div class="av-tit">Meu ticket médio mês a mês</div>'+
+    h+='<div class="av-card vm-ext"><div class="av-tit">Meu ticket médio mês a mês</div>'+
        '<div class="av-sub2">Valor médio por O.S. Subir o ticket vale tanto quanto vender mais vezes.</div>'+
        rvGBarraV(tm,{titulo:'ticket por mês',rotMedia:'média dos meses',vazio:'Ainda não há meses para comparar.'})+'</div>';
   }
 
-  /* 8. vendi x recebi, mes a mes — so meu */
+  /* 8. vendi x recebi, mes a mes — so meu (v72: fica no Ver mais) */
   var ms=[], idx=MONTHS.indexOf(m);
   for(var j=0;j<=idx;j++){
     var mm=MONTHS[j];
@@ -7612,7 +7631,7 @@ function renderMeuMes(){
   if(ms.length>6)ms=ms.slice(ms.length-6);
   if(ms.length){
     var dup=ms.map(function(x){return {rot:_avMesCurto(x),a:rvBaseFaixa(x,nome),b:rvRecebidoMes(x,nome)};});
-    h+='<div class="av-card"><div class="av-tit">O que vendi x o que entrou</div>'+
+    h+='<div class="av-card vm-ext"><div class="av-tit">O que vendi x o que entrou</div>'+
        '<div class="av-sub2">O que não entrou não se perde: é pago no mês em que entrar, com a faixa daquele mês.</div>'+
        rvGDuplas(dup,{rotA:'Vendi',rotB:'Entrou no caixa',titulo:'vendido contra recebido',vazio:'Sem dado.'})+'</div>';
   }
@@ -7623,6 +7642,7 @@ function renderMeuMes(){
         sub:(pvMin>0?('mínimo da regra: '+pvMin+'%'):'sem mínimo exigido neste mês')+
             '<br><span class="av-mudo">foto no grupo, avaliação e retorno de 30 dias</span>'})+'</div>';
   }
+  if(h.indexOf('vm-ext')>=0)h+='<button type="button" class="rv-mais-bt" onclick="vmMais()"><span class="rv-abrir">Ver meu histórico (dias de venda, mês a mês)</span><span class="rv-fechar">Fechar histórico</span></button>';
   el.innerHTML=h;
 }
 
@@ -7639,7 +7659,7 @@ function renderAVistaVend(){
 
   var h='<div class="av-card">';
   h+='<div class="av-tit">Meu mês à vista</div>';
-  h+='<div class="av-sub2">A faixa é conquistada pelo que você <b>vendeu</b>. O pagamento sai sobre o que <b>entrou no caixa</b>.</div>';
+  h+='<div class="av-sub2 vm-explica">A faixa é conquistada pelo que você <b>vendeu</b>. O pagamento sai sobre o que <b>entrou no caixa</b>.</div>';
   h+=rvGTermo({valor:vend,meta:alvo,ritmoPct:ritmoPct,
       rotulo:prox?('Vendido — rumo a '+prox.nome):'Vendido no mês'});
   if(prox){
@@ -9020,6 +9040,30 @@ function rvMostrarVersao(){
   for(var i=0;i<a.length;i++)a[i].textContent=(a[i].className.indexOf('rv-ver-login')>=0?'Versão ':'')+v;
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',rvMostrarVersao);else rvMostrarVersao();
+// v72: Meu Mes — historico so quando pedir
+function vmMais(){var c=document.getElementById('vmCorpo');if(c)c.classList.toggle('vm-tudo');}
+// v72: formulario fechado ate a pessoa pedir; o titulo vira o botao
+function rvDobraAbrir(id){var c=document.getElementById(id);if(c){c.classList.add('aberta');var b=c.querySelector('.rv-dobra-bt');if(b)b.textContent='Fechar';}}
+function rvDobra(c){if(!c)return;var ab=c.classList.toggle('aberta');var b=c.querySelector('.rv-dobra-bt');if(b)b.textContent=ab?'Fechar':(c.getAttribute('data-abrir')||'Abrir');}
+(function(){
+  var rot={vorcImportCard:'Importar PDF',vpFormCard:'+ Solicitar',vpvFormCard:'+ Registrar',vbnFormCard:'+ Lançar'};
+  var cs=document.querySelectorAll('.rv-dobra');
+  for(var i=0;i<cs.length;i++){(function(c){
+    var hd=c.querySelector('.card-hd');if(!hd||hd.querySelector('.rv-dobra-bt'))return;
+    c.setAttribute('data-abrir',rot[c.id]||'Abrir');
+    var b=document.createElement('button');b.type='button';b.className='rv-dobra-bt';b.textContent=rot[c.id]||'Abrir';
+    hd.appendChild(b);
+    hd.onclick=function(){rvDobra(c);};
+  })(cs[i]);}
+  // aviso longo vira uma linha; tocar abre e fecha
+  document.addEventListener('click',function(ev){
+    var t=ev.target;
+    while(t&&t!==document){
+      if(t.classList&&t.classList.contains('alert')&&t.parentNode&&/^vt-/.test((t.closest&&t.closest('.tab-pane')||{}).id||'')){t.classList.toggle('aberto');return;}
+      t=t.parentNode;
+    }
+  });
+})();
 </script>
 </body>
 </html>
