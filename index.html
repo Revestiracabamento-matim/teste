@@ -653,6 +653,30 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
 #vt-vendas .alert-info.aberto,#vt-pedidos>.alert-info.aberto,#vt-bonificacoes>.alert-info.aberto,#vt-posvenda>.alert.aberto{white-space:normal}
 #vt-dashboard .metric,#vt-bonificacoes .metric,#vt-posvenda .metric{padding:12px 10px}
 #vt-dashboard .metric-val,#vt-bonificacoes .metric-val,#vt-posvenda .metric-val{font-size:20px;margin:4px 0}
+
+/* ===== v73: Entregas pendentes enxuta ===== */
+#t-entregas-pend>.alert-info{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;font-size:12.5px;padding:9px 12px}
+#t-entregas-pend>.alert-info.aberto{white-space:normal}
+#t-entregas-pend .metrics{grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+#t-entregas-pend .metric{padding:10px 8px}
+#t-entregas-pend .metric-lbl{font-size:10.5px;line-height:1.25}
+#t-entregas-pend .metric-val{font-size:20px;margin:4px 0 0}
+@media(max-width:768px){
+  #t-entregas-pend .metrics{grid-template-columns:repeat(3,1fr)}
+  #t-entregas-pend .ep-tab thead{display:none}
+  #t-entregas-pend .ep-tab,#t-entregas-pend .ep-tab tbody{display:block;width:100%}
+  #t-entregas-pend .ep-tab tr{display:grid;grid-template-columns:auto auto 1fr auto;grid-template-areas:"cli cli cli dias" "os data vend vend" "acao acao acao acao";column-gap:8px;row-gap:5px;padding:11px 2px;border-bottom:1px solid var(--rv-linha,#E5E3DE)}
+  #t-entregas-pend .ep-tab td{display:block;padding:0;border:0;font-size:12px;color:#5C5A55;white-space:normal}
+  #t-entregas-pend .ep-tab td:nth-child(1){grid-area:data;align-self:center}
+  #t-entregas-pend .ep-tab td:nth-child(1) strong{font-weight:500}
+  #t-entregas-pend .ep-tab td:nth-child(2){grid-area:os;align-self:center}
+  #t-entregas-pend .ep-tab td:nth-child(3){grid-area:cli;font-size:14px;color:#141413}
+  #t-entregas-pend .ep-tab td:nth-child(4){display:none}
+  #t-entregas-pend .ep-tab td:nth-child(5){grid-area:vend;align-self:center}
+  #t-entregas-pend .ep-tab td:nth-child(6){grid-area:dias;text-align:right;font-weight:600;color:#141413}
+  #t-entregas-pend .ep-tab td:nth-child(7){grid-area:acao;display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+  #t-entregas-pend .ep-tab tr td[colspan]{grid-area:auto;grid-column:1/-1;display:block;text-align:center}
+}
 </style>
 </head>
 <body onload="rvPintarLogos()">
@@ -765,7 +789,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
   </div>
 
   <!-- TABS VENDEDOR -->
-  <div class="rv-selo">PAINEL v72</div>
+  <div class="rv-selo">PAINEL v73</div>
   <div class="tabs-wrap">
   <div class="tabs hidden" id="vendTabs">
     <button class="tab-btn active" onclick="tab(this,'vt-meumes')"><i class=ic-grafico></i> Meu Mês</button>
@@ -1101,7 +1125,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
     <div class="card">
       <div class="card-hd" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 class="card-title">Vendas aguardando entrega</h3><button class="btn btn-sm" style="background:var(--orange);color:#fff" onclick="gerarTodasEntregas()"><i class=ic-caixa></i> Gerar entrega de todas (a agendar)</button></div>
       <div class="filter-row"><input type="text" id="epFilter" class="filter-input" placeholder="Buscar cliente, O.S. ou bairro..." onkeyup="renderEntregasPendentes()"><label style="display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap;cursor:pointer"><input type="checkbox" id="epShowRet" onchange="renderEntregasPendentes()"> <i class=ic-loja></i> mostrar retiradas</label></div>
-      <div class="tbl-wrap"><table>
+      <div class="tbl-wrap"><table class="ep-tab">
         <thead><tr><th>Data venda</th><th>O.S.</th><th>Cliente</th><th>Endereço</th><th>Vendedor</th><th>Dias</th><th>Ação</th></tr></thead>
         <tbody id="tbEntPend"><tr><td class="empty-row" colspan="7">Nenhuma venda pendente de entrega</td></tr></tbody>
       </table></div>
@@ -3742,6 +3766,7 @@ function vendasSemEntrega(){
 function vendasPendentesEntrega(){return vendasSemEntrega().filter(function(v){return !vendaDispensada(v);});}
 function vendasDispensadasEntrega(){return vendasSemEntrega().filter(function(v){return vendaDispensada(v);});}
 function _mostrarRetiradas(){var el=document.getElementById('epShowRet');return !!(el&&el.checked);}
+var _epLim=20; // v73: a lista mostra 20 por vez
 function renderEntregasPendentes(){
   var pend=vendasPendentesEntrega();
   var elC=document.getElementById('ep-count');if(elC)elC.textContent=pend.length;
@@ -3764,7 +3789,8 @@ function renderEntregasPendentes(){
   function casa(v){var alvo=((v.cliente||'')+' '+(v.os||'')+' '+(v.endereco||'')).toLowerCase();return alvo.indexOf(filtro)>=0;}
   var tb=document.getElementById('tbEntPend');if(!tb)return;
   var linhas='';
-  pend.filter(casa).forEach(function(v){
+  var _epLista=pend.filter(casa);
+  _epLista.slice(0,_epLim).forEach(function(v){
     var dias=Math.floor((Date.now()-dataMs(v.data))/86400000);
     var sem=dias>15?'semafor-red':dias>7?'semafor-yellow':'semafor-green';
     var osEsc=String(v.os||'').replace(/'/g,"\\'");
@@ -3779,6 +3805,7 @@ function renderEntregasPendentes(){
       '<button class="btn btn-sm btn-ghost" onclick="dispensarEntrega(\''+osEsc+'\')"><i class=ic-loja></i> Retirada</button></td>'+
     '</tr>';
   });
+  if(_epLista.length>_epLim)linhas+='<tr><td colspan="7" style="text-align:center;padding:14px"><button type="button" class="btn btn-sm btn-ghost" id="epMais" onclick="_epLim+=20;renderEntregasPendentes()">Mostrar mais 20 · faltam '+(_epLista.length-_epLim)+' de '+_epLista.length+'</button></td></tr>';
   if(_mostrarRetiradas()){
     vendasDispensadasEntrega().filter(casa).forEach(function(v){
       var osEsc=String(v.os||'').replace(/'/g,"\\'");
@@ -9064,6 +9091,8 @@ function rvDobra(c){if(!c)return;var ab=c.classList.toggle('aberta');var b=c.que
     }
   });
 })();
+// v73: aviso da tela Entregas pendentes vira uma linha; tocar abre e fecha
+document.addEventListener('click',function(ev){var t=ev.target;while(t&&t!==document){if(t.classList&&t.classList.contains('alert-info')&&t.parentNode&&t.parentNode.id==='t-entregas-pend'){t.classList.toggle('aberto');return;}t=t.parentNode;}});
 </script>
 </body>
 </html>
