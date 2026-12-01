@@ -794,7 +794,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
   </div>
 
   <!-- TABS VENDEDOR -->
-  <div class="rv-selo">PAINEL v74</div>
+  <div class="rv-selo">PAINEL v75</div>
   <div class="tabs-wrap">
   <div class="tabs hidden" id="vendTabs">
     <button class="tab-btn active" onclick="tab(this,'vt-meumes')"><i class=ic-grafico></i> Meu Mês</button>
@@ -1134,11 +1134,6 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
         <thead><tr><th>Data venda</th><th>O.S.</th><th>Cliente</th><th>Endereço</th><th>Vendedor</th><th>Dias</th><th>Ação</th></tr></thead>
         <tbody id="tbEntPend"><tr><td class="empty-row" colspan="7">Nenhuma venda pendente de entrega</td></tr></tbody>
       </table></div>
-    </div>
-    <div class="card rv-dobra ep-grupo" id="epBalcaoCard" style="display:none">
-      <div class="card-hd"><h3 class="card-title">Provável balcão <span id="ep-balc-n" class="ep-n"></span></h3></div>
-      <div class="ep-grupo-nota">Sem endereço e de valor baixo: quase sempre o cliente levou na hora. Se alguma for entrega, toque em Gerar Entrega. Não entram na conta de pendentes.</div>
-      <div class="tbl-wrap"><table class="ep-tab"><thead><tr><th>Data venda</th><th>O.S.</th><th>Cliente</th><th>Endereço</th><th>Vendedor</th><th>Dias</th><th>Ação</th></tr></thead><tbody id="tbEntBalcao"></tbody></table></div>
     </div>
     <div class="card rv-dobra ep-grupo" id="epAntesCard" style="display:none">
       <div class="card-hd"><h3 class="card-title">Antes do início do controle <span id="ep-antes-n" class="ep-n"></span></h3></div>
@@ -1560,11 +1555,6 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
           <label>Contar vendas a partir de</label>
           <input id="cfgEntInicio" type="date" style="padding:10px;border:1.5px solid var(--border);border-radius:8px;font-size:16px;width:100%;max-width:250px">
           <div style="font-size:12px;color:var(--muted);margin-top:6px">Venda anterior a esta data não entra em Entregas pendentes. Nada é apagado. Vazio = conta todas.</div>
-        </div>
-        <div class="field">
-          <label>Provável balcão: sem endereço e abaixo de (R$)</label>
-          <input id="cfgBalcaoAte" type="number" min="0" step="100" style="padding:10px;border:1.5px solid var(--border);border-radius:8px;font-size:16px;width:100%;max-width:250px">
-          <div style="font-size:12px;color:var(--muted);margin-top:6px">Essas vendas ficam num grupo fechado, fora da conta. 0 = desliga o grupo.</div>
         </div>
       </div>
     </div>
@@ -3462,7 +3452,6 @@ function renderConfig(){
   const el2=document.getElementById('cfgMeta');if(el2)el2.value=S.meta||400000;
   const el3=document.getElementById('cfgBonus');if(el3)el3.value=cfg.bonusColetivo||150;
   const elEI=document.getElementById('cfgEntInicio');if(elEI){var _ei=epInicioMs();elEI.value=_ei?new Date(_ei).toISOString().slice(0,10):'';}
-  const elBA=document.getElementById('cfgBalcaoAte');if(elBA)elBA.value=epBalcaoAte();
   
   // Renderizar tabela de faixas
   const tbody=document.getElementById('cfgFaixasTable');
@@ -3517,7 +3506,6 @@ function salvarConfig(){if(!rvPode('config')){rvBloqueado('a regra de premiacao 
   G.config.faixas=novasFaixas;
   // v74: controle de entregas (vazio = desligado, gravado como texto para a planilha nao trocar o formato)
   var _eiEl=document.getElementById('cfgEntInicio');if(_eiEl){var _eiV=String(_eiEl.value||'').trim();G.config.entregaInicio=_eiV?('d'+_eiV):'desligado';}
-  var _baEl=document.getElementById('cfgBalcaoAte');if(_baEl){var _baV=Number(_baEl.value);G.config.balcaoAte=String(isFinite(_baV)&&_baV>0?_baV:0);}
   
   saveGlobal();renderAll();
   document.getElementById('cfgMsg').innerHTML='<div class="alert"><i class=ic-ok></i> Configurações salvas! Relatório de premiação atualizado com novos parâmetros.</div>';
@@ -3800,8 +3788,8 @@ function vendasSemEntrega(){
   var feitas=entregasFeitasSet();
   return vendasParaEntrega().filter(function(v){return v&&v.os&&!feitas[osBase(v.os)];});
 }
-// v74: data de inicio do controle + grupo provavel balcao (so muda o que aparece; nao altera nenhuma venda)
-var EP_INICIO_PADRAO='2026-11-01', EP_BALCAO_PADRAO=1000;
+// v74/v75: data de inicio do controle (so muda o que aparece; nao altera nenhuma venda). v75: sem estimativa de balcao — a equipe marca
+var EP_INICIO_PADRAO='2026-11-01';
 function _epDataCfgMs(x){
   var s=String(x==null?'':x).trim();var m=/(\d{4})-(\d{2})-(\d{2})/.exec(s);
   if(m)return Date.UTC(+m[1],+m[2]-1,+m[3]);
@@ -3810,14 +3798,10 @@ function _epDataCfgMs(x){
   return 0;
 }
 function epInicioMs(){var c=G.config||{};if(c.entregaInicio===undefined||c.entregaInicio===null||c.entregaInicio==='')return _epDataCfgMs(EP_INICIO_PADRAO);return _epDataCfgMs(c.entregaInicio);}
-function epBalcaoAte(){var c=G.config||{};if(c.balcaoAte===undefined||c.balcaoAte===null||String(c.balcaoAte).trim()==='')return EP_BALCAO_PADRAO;var n=Number(String(c.balcaoAte).replace(',','.'));return isFinite(n)&&n>0?n:0;}
 function _epDataBR(ms){var d=new Date(ms);return ('0'+d.getUTCDate()).slice(-2)+'/'+('0'+(d.getUTCMonth()+1)).slice(-2)+'/'+d.getUTCFullYear();}
-function _epAnonimo(v){var c=normStr(String((v&&v.cliente)||''));return c===''||c.indexOf('venda a vista')===0||c.indexOf('consumidor')===0;}
 function _epAntes(v){var ini=epInicioMs();if(!ini||_marcadaParaEntregar(v))return false;var ms=dataMs(v.data);return !!ms&&ms<ini;}
-function _epBalcao(v){var lim=epBalcaoAte();if(!lim||_marcadaParaEntregar(v))return false;if(String(v.endereco||'').trim())return false;return _epAnonimo(v)||_vgNum(v.valor)<lim;}
 function _epAbertas(){return vendasSemEntrega().filter(function(v){return !vendaDispensada(v);});}
-function vendasPendentesEntrega(){return _epAbertas().filter(function(v){return !_epAntes(v)&&!_epBalcao(v);});}
-function vendasBalcaoProvavel(){return _epAbertas().filter(function(v){return !_epAntes(v)&&_epBalcao(v);});}
+function vendasPendentesEntrega(){return _epAbertas().filter(function(v){return !_epAntes(v);});}
 function vendasAntesDoControle(){return _epAbertas().filter(_epAntes);}
 function vendasDispensadasEntrega(){return vendasSemEntrega().filter(function(v){return vendaDispensada(v);});}
 function _mostrarRetiradas(){var el=document.getElementById('epShowRet');return !!(el&&el.checked);}
@@ -3847,13 +3831,11 @@ function renderEntregasPendentes(){
   var _epLista=pend.filter(casa);
   linhas=_epLinhas(_epLista,_epLim,'_epLim');
   // v74: grupos fechados (provavel balcao / antes do inicio do controle)
-  _epGrupo('epBalcaoCard','tbEntBalcao','ep-balc-n',vendasBalcaoProvavel().filter(casa),_epLimB,'_epLimB');
   _epGrupo('epAntesCard','tbEntAntes','ep-antes-n',vendasAntesDoControle().filter(casa),_epLimA,'_epLimA');
-  var _ini=epInicioMs(),_lim=epBalcaoAte();
+  var _ini=epInicioMs();
   var _al=document.getElementById('epRegra');
   if(_al)_al.innerHTML=(_ini?'Vendas desde <b>'+_epDataBR(_ini)+'</b> que ainda não viraram entrega.':'Vendas que ainda não viraram entrega.')+
-    (_lim?' Sem endereço e abaixo de '+fmt(_lim)+' ficam em <b>Provável balcão</b>, mais abaixo.':'')+
-    ' Gere a entrega nas que precisam; nas de retirada, toque em Retirada. Datas e valor se ajustam em Configurações.';
+    ' Gere a entrega nas que precisam; nas de retirada, toque em Retirada. A data de início se ajusta em Configurações.';
   if(_mostrarRetiradas()){
     vendasDispensadasEntrega().filter(casa).forEach(function(v){
       var osEsc=String(v.os||'').replace(/'/g,"\\'");
@@ -3868,7 +3850,7 @@ function renderEntregasPendentes(){
   }
   tb.innerHTML=linhas||'<tr><td class="empty-row" colspan="7">Nenhuma venda pendente de entrega</td></tr>';
 }
-var _epLimB=20,_epLimA=20;
+var _epLimA=20;
 function _epGrupo(idCard,idTb,idN,lista,lim,nomeLim){
   var card=document.getElementById(idCard),tb=document.getElementById(idTb),n=document.getElementById(idN);
   if(!card||!tb)return;
@@ -9114,7 +9096,7 @@ function rvEntPainelAbrir(forcar){
 })();
 
 // v70: explicacao vira um "?" ao lado do titulo — aparece so quando a pessoa pede
-function rvInfo(b){var c=b;while(c&&!(c.classList&&c.classList.contains('av-card')))c=c.parentNode;if(c)c.classList.toggle('rv-exp');}
+function rvInfo(b){var c=b;while(c&&!(c.classList&&c.classList.contains('av-card')))c=c.parentNode;if(c){c.classList.toggle('rv-exp');if(window.rvLembrarCard)rvLembrarCard(c);}}
 function rvInfoBotoes(root){
   if(!root)return;
   var cs=root.querySelectorAll('.av-card');
@@ -9149,7 +9131,7 @@ function vmMais(){var c=document.getElementById('vmCorpo');if(c)c.classList.togg
 function rvDobraAbrir(id){var c=document.getElementById(id);if(c){c.classList.add('aberta');var b=c.querySelector('.rv-dobra-bt');if(b)b.textContent='Fechar';}}
 function rvDobra(c){if(!c)return;var ab=c.classList.toggle('aberta');var b=c.querySelector('.rv-dobra-bt');if(b)b.textContent=ab?'Fechar':(c.getAttribute('data-abrir')||'Abrir');}
 (function(){
-  var rot={vorcImportCard:'Importar PDF',vpFormCard:'+ Solicitar',vpvFormCard:'+ Registrar',vbnFormCard:'+ Lançar',epBalcaoCard:'Ver',epAntesCard:'Ver'};
+  var rot={vorcImportCard:'Importar PDF',vpFormCard:'+ Solicitar',vpvFormCard:'+ Registrar',vbnFormCard:'+ Lançar',epAntesCard:'Ver'};
   var cs=document.querySelectorAll('.rv-dobra');
   for(var i=0;i<cs.length;i++){(function(c){
     var hd=c.querySelector('.card-hd');if(!hd||hd.querySelector('.rv-dobra-bt'))return;
@@ -9169,6 +9151,25 @@ function rvDobra(c){if(!c)return;var ab=c.classList.toggle('aberta');var b=c.que
 })();
 // v73: aviso da tela Entregas pendentes vira uma linha; tocar abre e fecha
 document.addEventListener('click',function(ev){var t=ev.target;while(t&&t!==document){if(t.classList&&t.classList.contains('alert-info')&&t.parentNode&&t.parentNode.id==='t-entregas-pend'){t.classList.toggle('aberto');return;}t=t.parentNode;}});
+// v75: o que a pessoa abriu continua aberto quando a tela se atualiza sozinha
+(function(){
+  var ABERTOS={};
+  function chave(el,tit){var p=el.parentNode;while(p&&p!==document&&!p.id)p=p.parentNode;return ((p&&p.id)||'')+'|'+String(tit||'').replace(/\s+/g,' ').trim().replace(/\?+$/,'');}
+  function chDet(d){var s=d.querySelector('summary');return 'D:'+chave(d,s?s.textContent:'');}
+  function chCard(c){var t=c.querySelector('.av-tit');return 'C:'+chave(c,t?t.textContent:'');}
+  document.addEventListener('toggle',function(ev){var d=ev.target;if(!d||d.tagName!=='DETAILS')return;var k=chDet(d);if(d.open)ABERTOS[k]=1;else delete ABERTOS[k];},true);
+  window.rvLembrarCard=function(c){if(!c)return;var k=chCard(c);if(c.classList.contains('rv-exp'))ABERTOS[k]=1;else delete ABERTOS[k];};
+  function reaplicar(){
+    var tem=false,k;for(k in ABERTOS){tem=true;break;}
+    if(!tem)return;
+    var ds=document.querySelectorAll('details:not([open])'),i;
+    for(i=0;i<ds.length;i++){if(ABERTOS[chDet(ds[i])])ds[i].open=true;}
+    var cs=document.querySelectorAll('.av-card:not(.rv-exp)');
+    for(i=0;i<cs.length;i++){if(ABERTOS[chCard(cs[i])])cs[i].classList.add('rv-exp');}
+  }
+  window.rvReaplicarAbertos=reaplicar;
+  if(typeof MutationObserver!=='undefined'&&document.body)new MutationObserver(reaplicar).observe(document.body,{childList:true,subtree:true});
+})();
 </script>
 </body>
 </html>
