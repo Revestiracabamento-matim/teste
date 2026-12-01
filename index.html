@@ -682,6 +682,24 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
 #t-entregas-pend .ep-grupo .card-title{font-size:14px}
 #t-entregas-pend .ep-n{color:#5C5A55;font-weight:600}
 #t-entregas-pend .ep-grupo-nota{font-size:12px;color:#5C5A55;margin:0 0 8px}
+
+/* ===== v76: limpeza etapa 1 ===== */
+#t-visao:not(.vg-tudo) .vg-tres{display:none}
+#t-visao .vg-mais-bt{margin:0 0 18px}
+#t-visao.vg-tudo .vg-mais-bt .rv-fechar{display:inline}
+#t-visao.vg-tudo .vg-mais-bt .rv-abrir{display:none}
+.orc-aj-bt{white-space:nowrap}
+@media(max-width:600px){
+  #app .header{flex-wrap:nowrap;gap:6px;padding:8px 10px;min-height:52px}
+  #app .header-brand img{height:22px!important}
+  #app .header>div:nth-child(2){flex:1 1 auto;min-width:0;gap:0!important}
+  #app .header>div:nth-child(2) label{display:none}
+  #app .header .month-sel{width:100%;max-width:none;min-width:0;padding:7px 8px}
+  #app .header-right{flex:0 0 auto;flex-wrap:nowrap;gap:5px;margin-left:0}
+  #app .header-right>span:first-child,#app #hRole{display:none}
+  #app .header-right .btn-ghost{padding:6px 8px!important;margin-right:0!important}
+  #app .header .btn-out{padding:6px 9px}
+}
 </style>
 </head>
 <body onload="rvPintarLogos()">
@@ -794,7 +812,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
   </div>
 
   <!-- TABS VENDEDOR -->
-  <div class="rv-selo">PAINEL v75</div>
+  <div class="rv-selo">PAINEL v76</div>
   <div class="tabs-wrap">
   <div class="tabs hidden" id="vendTabs">
     <button class="tab-btn active" onclick="tab(this,'vt-meumes')"><i class=ic-grafico></i> Meu Mês</button>
@@ -941,6 +959,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
       </div>
     </div>
 
+    <button type="button" class="rv-mais-bt vg-mais-bt" onclick="vgMais()"><span class="rv-abrir">Ver mais números do mês (vendas, dinheiro, situação)</span><span class="rv-fechar">Fechar números do mês</span></button>
     <div class="vg-tres">
       <div class="vg-card">
         <div class="vg-grupo" id="vgG1">VENDAS</div>
@@ -1079,7 +1098,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
     </div>
     <div class="card">
       <div class="card-hd" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 class="card-title">Orçamentos Abertos</h3>
-        <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm btn-teal" onclick="rvAbrirCasar('adm')" title="Procura orçamentos abertos que já viraram venda"><i class=ic-link></i> Casar com vendas</button><button class="btn btn-sm btn-danger" onclick="dedupOrcamentos()" title="Remove cópias idênticas do mesmo orçamento (cliente+data+vendedor+valor), mantendo 1"><i class=ic-limpar></i> Limpar duplicados</button></span></div>
+        <button type="button" class="btn btn-sm btn-ghost orc-aj-bt" onclick="var s=this.nextElementSibling;s.classList.toggle('hidden');this.textContent=s.classList.contains('hidden')?'Ajustes':'Fechar ajustes';">Ajustes</button><span class="hidden orc-aj" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm btn-teal" onclick="rvAbrirCasar('adm')" title="Procura orçamentos abertos que já viraram venda"><i class=ic-link></i> Casar com vendas</button><button class="btn btn-sm btn-danger" onclick="dedupOrcamentos()" title="Remove cópias idênticas do mesmo orçamento (cliente+data+vendedor+valor), mantendo 1"><i class=ic-limpar></i> Limpar duplicados</button></span></div>
       <div id="orcCasarMsg" style="margin-bottom:10px"></div>
       <div id="orcCasarBox" class="hidden rv-par-box"><div id="orcCasarLista"></div></div>
       <div class="filter-row"><input type="text" id="orcFilter" class="filter-input" placeholder="Buscar nome, telefone, nº ou O.S." onkeyup="renderFunil()"><select id="orcVendFilter" class="filter-input" onchange="renderFunil()"><option value="">Todos os vendedores</option></select><select id="orcOrigFilter" class="filter-input" onchange="renderFunil()"><option value="">Todos os meses (carteira)</option></select><select id="orcAguardFilter" class="filter-input" onchange="renderFunil()"></select></div>
@@ -3133,7 +3152,7 @@ function renderVendDashboard(){
   const total=rvBaseFaixa(currentMonth,me.name);
   const _recV=rvRecebidoMes(currentMonth,me.name);
   const _qtdV=rvQtdVendido(currentMonth,me.name);
-  const orcAbertoVal=myOrcAbertos.reduce((s,o)=>s+o.valor,0);
+  const orcAbertoVal=myOrcAbertos.reduce((s,o)=>s+_vgNum(o.valor),0);
   const qtd=my.length;
   const ticket=_temV?(_qtdV?total/_qtdV:0):rvVendasNovas([currentMonth]).ticket; // v40: ticket da venda inteira (somando as parcelas), so dele
   document.getElementById('vd-vendas').textContent=fmtShort(total);
@@ -3983,8 +4002,8 @@ function renderFunil(){
   const perd=_coorte.filter(o=>o.status==='perdido');
   const tot=_coorte.length;
   const taxa=tot>0?Math.round(_coorte.filter(o=>o.status==='convertido').length/tot*100):0;
-  const valAb=ab.reduce((s,o)=>s+o.valor,0);
-  const valConv=conv.reduce((s,o)=>s+o.valor,0);
+  const valAb=ab.reduce((s,o)=>s+_vgNum(o.valor),0);
+  const valConv=conv.reduce((s,o)=>s+_vgNum(o.valor),0);
   document.getElementById('f-abertos').textContent=ab.length;
   document.getElementById('f-valor').textContent=fmtShort(valAb);
   document.getElementById('f-conv').textContent=conv.length;
@@ -4721,7 +4740,7 @@ function renderVendasList(){
     if(ordem==='data_asc')return dataMs(a.data)-dataMs(b.data);
     return dataMs(b.data)-dataMs(a.data);
   });
-  const total=list.reduce((s,v)=>s+v.valor,0);
+  const total=list.reduce((s,v)=>s+_vgNum(v.valor),0);
   const mvT=document.getElementById('mv-total');if(mvT)mvT.textContent=fmtShort(total);
   const mvQ=document.getElementById('mv-qtd');if(mvQ)mvQ.textContent=list.length;
   const _tkV=rvTicketDe(list);   // v60: por O.S., nao por linha de recebimento
@@ -9170,6 +9189,9 @@ document.addEventListener('click',function(ev){var t=ev.target;while(t&&t!==docu
   window.rvReaplicarAbertos=reaplicar;
   if(typeof MutationObserver!=='undefined'&&document.body)new MutationObserver(reaplicar).observe(document.body,{childList:true,subtree:true});
 })();
+
+// v76: Resumo — numeros repetidos so quando pedir
+function vgMais(){var p=document.getElementById('t-visao');if(p)p.classList.toggle('vg-tudo');}
 </script>
 </body>
 </html>
