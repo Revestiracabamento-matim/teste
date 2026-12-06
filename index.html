@@ -704,6 +704,53 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
 /* ===== v77: orcamentos ===== */
 #orcAbCard .card-title .ep-n,#orcConvCard .card-title .ep-n{color:#5C5A55;font-weight:600}
 #orcAbCard:not(.aberta),#orcConvCard:not(.aberta){padding-top:14px;padding-bottom:14px}
+
+/* ===== v78: Vendas e pos-venda no celular ===== */
+.mf-bt{display:none}
+@media(max-width:768px){
+  #t-vendas-geral .metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+  #t-vendas-geral #svg-posvenda .metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #t-vendas-geral .metric{padding:10px 8px}
+  #t-vendas-geral .metric-lbl{font-size:10.5px;line-height:1.25}
+  #t-vendas-geral .metric-val{font-size:17px;margin:4px 0 0}
+  #t-vendas-geral .filter-row{display:flex;flex-wrap:wrap;gap:8px}
+  #t-vendas-geral .filter-row input.filter-input{flex:1 1 150px;min-width:0}
+  #t-vendas-geral .mf-bt{display:inline-block;flex:0 0 auto}
+  #t-vendas-geral .card:not(.mf-on) .filter-row select{display:none}
+  #t-vendas-geral .card.mf-on .filter-row select{flex:1 1 100%}
+  #t-vendas-geral .mv-tab thead,#t-vendas-geral .pv-tab thead{display:none}
+  #t-vendas-geral .mv-tab,#t-vendas-geral .mv-tab tbody,#t-vendas-geral .pv-tab,#t-vendas-geral .pv-tab tbody{display:block;width:100%}
+  #t-vendas-geral .mv-tab tr,#t-vendas-geral .pv-tab tr{display:grid;column-gap:8px;row-gap:5px;padding:11px 2px;border-bottom:1px solid var(--rv-linha,#E5E3DE)}
+  #t-vendas-geral .mv-tab td,#t-vendas-geral .pv-tab td{display:block;padding:0;border:0;font-size:12px;color:#5C5A55;white-space:normal}
+  #t-vendas-geral .mv-tab tr td[colspan],#t-vendas-geral .pv-tab tr td[colspan]{grid-column:1/-1;grid-area:auto;text-align:left}
+  /* vendas: cliente e valor / O.S., data e vendedor / pos-venda e acao */
+  #t-vendas-geral .mv-tab tr{grid-template-columns:auto auto 1fr auto;grid-template-areas:"cli cli cli valor" "os data vend vend" "pv pv acao acao"}
+  #t-vendas-geral .mv-tab td:nth-child(1){grid-area:data;align-self:center}
+  #t-vendas-geral .mv-tab td:nth-child(2){grid-area:vend;align-self:center}
+  #t-vendas-geral .mv-tab td:nth-child(3){grid-area:os;align-self:center}
+  #t-vendas-geral .mv-tab td:nth-child(4){grid-area:cli;font-size:14px;font-weight:600;color:#141413}
+  #t-vendas-geral .mv-tab td:nth-child(5){grid-area:valor;text-align:right;font-weight:600;color:#141413;font-size:13px}
+  #t-vendas-geral .mv-tab td:nth-child(6){grid-area:pv;align-self:center}
+  #t-vendas-geral .mv-tab td:nth-child(6)::before{content:"Pós-venda ";color:#5C5A55}
+  #t-vendas-geral .mv-tab td:nth-child(7){grid-area:acao;text-align:right}
+  /* pos-venda: cliente / O.S. e vendedor / Foto Aval D+3 D+45 D+90 / acao */
+  #t-vendas-geral .pv-tab tr{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-areas:"cli cli cli cli sem" "os os vend vend vend" "foto aval d3 d45 d90" "acao acao acao acao acao"}
+  #t-vendas-geral .pv-tab td:nth-child(1){grid-area:sem;text-align:right}
+  #t-vendas-geral .pv-tab td:nth-child(2){grid-area:os}
+  #t-vendas-geral .pv-tab td:nth-child(3){grid-area:cli;font-size:14px;font-weight:600;color:#141413}
+  #t-vendas-geral .pv-tab td:nth-child(4){grid-area:vend}
+  #t-vendas-geral .pv-tab td:nth-child(5){grid-area:foto}
+  #t-vendas-geral .pv-tab td:nth-child(6){grid-area:aval}
+  #t-vendas-geral .pv-tab td:nth-child(7){grid-area:d3}
+  #t-vendas-geral .pv-tab td:nth-child(8){grid-area:d45}
+  #t-vendas-geral .pv-tab td:nth-child(9){grid-area:d90}
+  #t-vendas-geral .pv-tab td:nth-child(5)::before{content:"Foto";display:block;font-size:10px}
+  #t-vendas-geral .pv-tab td:nth-child(6)::before{content:"Aval.";display:block;font-size:10px}
+  #t-vendas-geral .pv-tab td:nth-child(7)::before{content:"D+3";display:block;font-size:10px}
+  #t-vendas-geral .pv-tab td:nth-child(8)::before{content:"D+45";display:block;font-size:10px}
+  #t-vendas-geral .pv-tab td:nth-child(9)::before{content:"D+90";display:block;font-size:10px}
+  #t-vendas-geral .pv-tab td:nth-child(10){grid-area:acao}
+}
 </style>
 </head>
 <body onload="rvPintarLogos()">
@@ -816,7 +863,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
   </div>
 
   <!-- TABS VENDEDOR -->
-  <div class="rv-selo">PAINEL v77</div>
+  <div class="rv-selo">PAINEL v78</div>
   <div class="tabs-wrap">
   <div class="tabs hidden" id="vendTabs">
     <button class="tab-btn active" onclick="tab(this,'vt-meumes')"><i class=ic-grafico></i> Meu Mês</button>
@@ -1341,7 +1388,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
         <div class="card-hd"><h3 class="card-title">Vendas Importadas (<span id="mesAtualLabel"></span>)</h3><span id="vendCount" class="badge b-blue">0</span></div>
         <div class="filter-row">
           <select id="mvFiltroVend" class="filter-input" onchange="renderVendasList()"><option value="">Todos os vendedores</option></select>
-          <input type="text" class="filter-input" placeholder="Buscar cliente ou O.S..." id="mvFiltroTexto" onkeyup="renderVendasList()">
+          <input type="text" class="filter-input" placeholder="Buscar cliente ou O.S..." id="mvFiltroTexto" onkeyup="renderVendasList()"><button type="button" class="btn btn-sm btn-ghost mf-bt" onclick="rvFiltros(this)">Filtros</button>
           <select id="mvOrdem" class="filter-input" onchange="renderVendasList()">
             <option value="data_desc">Data ↓ (recente)</option>
             <option value="data_asc">Data ↑ (antiga)</option>
@@ -1349,7 +1396,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
             <option value="os_desc">O.S. ↓ (Vxxxx decrescente)</option>
           </select>
         </div>
-        <div class="tbl-wrap"><table>
+        <div class="tbl-wrap"><table class="mv-tab">
           <thead><tr><th>Data</th><th>Vendedor</th><th>O.S.</th><th>Cliente</th><th>Valor</th><th><i class=ic-lista></i> Pós-venda</th><th>Ação</th></tr></thead>
           <tbody id="tbVendas"><tr><td class="empty-row" colspan="7">Nenhuma</td></tr></tbody>
         </table></div>
@@ -1368,7 +1415,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
       <div class="card">
         <div class="card-hd"><h3 class="card-title">Pós-venda por O.S.</h3></div>
         <div class="filter-row">
-          <input type="text" id="pvFilter" class="filter-input" placeholder="Buscar O.S. ou cliente..." onkeyup="renderPV()">
+          <input type="text" id="pvFilter" class="filter-input" placeholder="Buscar O.S. ou cliente..." onkeyup="renderPV()"><button type="button" class="btn btn-sm btn-ghost mf-bt" onclick="rvFiltros(this)">Filtros</button>
           <select id="pvVendFilter" class="filter-input" onchange="renderPV()"><option value="">Todos os vendedores</option></select>
           <select id="pvStatusFilter" class="filter-input" onchange="renderPV()">
             <option value="">Todos os status</option>
@@ -1377,7 +1424,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
             <option value="completo">Completo</option>
           </select>
         </div>
-        <div class="tbl-wrap"><table>
+        <div class="tbl-wrap"><table class="pv-tab">
           <thead><tr><th><i class=ic-local></i></th><th>O.S.</th><th>Cliente</th><th>Vendedor</th><th><i class=ic-camera></i> Foto</th><th><i class=ic-estrela></i> Aval.</th><th>D+3</th><th>D+45</th><th>D+90</th><th>Ação</th></tr></thead>
           <tbody id="tbPV"><tr><td class="empty-row" colspan="10">Nenhuma</td></tr></tbody>
         </table></div>
@@ -4739,6 +4786,14 @@ function importCSV(){if(!rvPode('importar')){rvBloqueado('importar o faturamento
   };
   reader.readAsText(file);
 }
+// v78: listas longas mostram 20 por vez
+var _mvLim=20,_pvLim=20;
+function _listaMais(total,lim,nome,cols,fn){
+  if(total<=lim)return '';
+  return '<tr class="lista-mais"><td colspan="'+cols+'" style="text-align:left;padding:14px"><button type="button" class="btn btn-sm btn-ghost" id="mais'+nome+'" onclick="'+nome+'+=20;'+fn+'()">Mostrar mais 20 · faltam '+(total-lim)+' de '+total+'</button></td></tr>';
+}
+// v78: no celular, os filtros de lista ficam atras de um botao (a busca continua a vista)
+function rvFiltros(bt){var c=bt.parentNode;while(c&&!(c.classList&&c.classList.contains('card')))c=c.parentNode;if(!c)return;var on=c.classList.toggle('mf-on');bt.textContent=on?'Fechar filtros':'Filtros';}
 function renderVendasList(){
   const filtroVend=((document.getElementById('mvFiltroVend')||{}).value||'');
   const filtroTxt=((document.getElementById('mvFiltroTexto')||{}).value||'').toLowerCase();
@@ -4758,11 +4813,11 @@ function renderVendasList(){
   const _tkV=rvTicketDe(list);   // v60: por O.S., nao por linha de recebimento
   const mvTk=document.getElementById('mv-ticket');if(mvTk)mvTk.textContent=fmt(_tkV.ticket);
   const mvTks=document.getElementById('mv-ticket-sub');if(mvTks)mvTks.textContent=_tkV.os+' O.S. · sobre o recebido';
-  document.getElementById('tbVendas').innerHTML=list.length?list.map(v=>{
+  document.getElementById('tbVendas').innerHTML=list.length?list.slice(0,_mvLim).map(v=>{
     const st=pvStatus(v.os);
     const stB=st==='completo'?'<span class="badge b-green"><i class=ic-ok></i></span>':st==='parcial'?'<span class="badge b-yellow"><i class=ic-ampulheta></i></span>':'<span class="badge b-red"><i class=ic-nao></i></span>';
     return `<tr><td>${fmtDataBR(v.data)}</td><td>${v.vendedor}</td><td><code>${v.os}</code></td><td>${v.cliente}</td><td>${fmt(v.valor)}</td><td>${stB}</td><td><button class="btn btn-sm btn-danger" onclick="delVenda('${v.os}')">Excluir</button></td></tr>`;
-  }).join(''):'<tr><td class="empty-row" colspan="7">Nenhuma</td></tr>';
+  }).join('')+_listaMais(list.length,_mvLim,'_mvLim',7,'renderVendasList'):'<tr><td class="empty-row" colspan="7">Nenhuma</td></tr>';
   document.getElementById('vendCount').textContent=S.vendas.length;
   const ml=document.getElementById('mesAtualLabel');if(ml)ml.textContent=currentMonth.replace('_',' ');
 }
@@ -5039,13 +5094,13 @@ function renderPV(){
   if(filter)f=f.filter(v=>v.os.toLowerCase().includes(filter)||v.cliente.toLowerCase().includes(filter));
   if(filtroVend)f=f.filter(v=>normStr(v.vendedor)===normStr(filtroVend));
   if(filtroStatus)f=f.filter(v=>pvStatus(v.os)===filtroStatus);
-  document.getElementById('tbPV').innerHTML=f.length?f.map(v=>{
+  document.getElementById('tbPV').innerHTML=f.length?f.slice(0,_pvLim).map(v=>{
     const pv=S.posvenda[osBase(v.os)]||{};
     const st=pvStatus(v.os);
     const sem=st==='completo'?'semafor-green':st==='parcial'?'semafor-yellow':'semafor-red';
     const parcInfo=v.parcelas>1?` <span class="badge b-blue" style="font-size:9px">${v.parcelas} faturas</span>`:'';
     return `<tr><td><span class="semafor ${sem}"></span></td><td><code>${v.os}</code>${parcInfo}</td><td>${v.cliente}</td><td>${v.vendedor}</td><td>${pv.fotoStatus==='coletada'?'<i class=ic-ok></i>':'<i class=ic-nao></i>'}</td><td>${pv.avalStatus==='coletada'?'<i class=ic-ok></i>':'<i class=ic-nao></i>'}</td><td>${pv.follow3==='realizado'?'<i class=ic-ok></i>':'<i class=ic-nao></i>'}</td><td>${pv.follow15==='realizado'?'<i class=ic-ok></i>':'<i class=ic-nao></i>'}</td><td>${pv.follow30==='realizado'?'<i class=ic-ok></i>':'<i class=ic-nao></i>'}</td><td><button class="btn btn-sm btn-ghost" onclick="openPVModal('${v.os}')">Editar</button></td></tr>`;
-  }).join(''):'<tr><td class="empty-row" colspan="10">Nenhuma</td></tr>';
+  }).join('')+_listaMais(f.length,_pvLim,'_pvLim',10,'renderPV'):'<tr><td class="empty-row" colspan="10">Nenhuma</td></tr>';
 }
 function openPVModal(os){os=osBase(os);const pv=S.posvenda[os]||{};
   document.getElementById('pvOS').value=os;
