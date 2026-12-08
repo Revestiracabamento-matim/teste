@@ -798,6 +798,15 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
   #t-vendas-geral .metric-val{font-size:19px;white-space:nowrap}
 }
 </style>
+<style>
+/* ===== v83 painel / v76 entrega: cada assunto numa caixa propria (fundo branco, sombra suave e marca no titulo) ===== */
+.card,.av-card{background:#fff;border:1px solid #E6E1D8;border-radius:14px;box-shadow:0 1px 2px rgba(20,20,19,.04),0 6px 18px rgba(20,20,19,.06)}
+.card{margin-bottom:18px}
+#vmCorpo .av-card,#vdAVista .av-card{padding:16px 18px;margin-bottom:16px}
+.card .card,.card .av-card,.av-card .av-card{box-shadow:none}
+.card-title,.av-tit{position:relative;padding-left:12px}
+.card-title::before,.av-tit::before{content:'';position:absolute;left:0;top:.2em;bottom:.2em;width:4px;border-radius:4px;background:#1FA6A6}
+</style>
 </head>
 <body onload="rvPintarLogos()">
 
@@ -909,7 +918,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
   </div>
 
   <!-- TABS VENDEDOR -->
-  <div class="rv-selo">PAINEL v82</div>
+  <div class="rv-selo">PAINEL v83</div>
   <div class="tabs-wrap">
   <div class="tabs hidden" id="vendTabs">
     <button class="tab-btn active" onclick="tab(this,'vt-meumes')"><i class=ic-grafico></i> Meu Mês</button>
