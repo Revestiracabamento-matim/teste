@@ -918,7 +918,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
   </div>
 
   <!-- TABS VENDEDOR -->
-  <div class="rv-selo">PAINEL v83</div>
+  <div class="rv-selo">PAINEL v84</div>
   <div class="tabs-wrap">
   <div class="tabs hidden" id="vendTabs">
     <button class="tab-btn active" onclick="tab(this,'vt-meumes')"><i class=ic-grafico></i> Meu Mês</button>
@@ -2956,9 +2956,15 @@ function rvParados30(lista){return (lista||[]).filter(function(o){return rvOrcAb
 // regra do premio: limite de orcamentos parados (+30 dias). Vazio = regra desligada.
 function rvMaxParados(){var v=G.config&&G.config.maxParados;if(v===''||v===null||v===undefined)return null;var n=Number(v);return (isFinite(n)&&n>=0)?n:null;}
 // dias uteis (seg a sab) do mes corrente: total e quantos ja passaram (contando hoje)
+// v84: -1 = mes escolhido ja fechou; 0 = mes de hoje; 1 = mes que ainda nao comecou
+function _rvMesRel(){var iso=rvMesISO(currentMonth),h=hojeISO().slice(0,7);if(!/^\d{4}-\d{2}$/.test(iso))return 0;return iso<h?-1:(iso>h?1:0);}
 function rvDiasUteisMes(){
-  var h=new Date(),a=h.getFullYear(),m=h.getMonth(),ult=new Date(a,m+1,0).getDate(),tot=0,pas=0;
+  var h=new Date(),rel=_rvMesRel(),p=String(rvMesISO(currentMonth)).split('-');
+  var a=rel===0?h.getFullYear():Number(p[0]),m=rel===0?h.getMonth():Number(p[1])-1;
+  var ult=new Date(a,m+1,0).getDate(),tot=0,pas=0;
   for(var d=1;d<=ult;d++){if(new Date(a,m,d).getDay()!==0){tot++;if(d<=h.getDate())pas++;}}
+  if(rel<0)return {total:tot,passados:tot,faltam:0};
+  if(rel>0)return {total:tot,passados:0,faltam:tot};
   return {total:tot,passados:pas,faltam:_vgDiasUteis()};
 }
 // v42: preenche um <select> com os meses de origem que aparecem na lista (mantem a escolha)
@@ -3402,7 +3408,7 @@ function rvVendCarteira(){
 function rvVendProjecao(total){
   var el=document.getElementById('vd-projecao');if(!el)return;
   if(rvMesISO(currentMonth)!==hojeISO().slice(0,7)){el.style.display='none';return;}
-  var du=rvDiasUteisMes(); if(!du.passados||!du.total){el.style.display='none';return;}
+  var du=rvDiasUteisMes(); if(_rvMesRel()!==0||!du.passados||!du.total){el.style.display='none';return;}
   var proj=total/du.passados*du.total;
   var fx=calcFaixa(proj), fxs=getFaixasAtivas(), prox=fxs.find(function(f){return f.min>total;});
   var h='<i class=ic-tendencia></i> No ritmo atual você fecha o mês em <strong>'+fmt(proj)+'</strong> — '+(fx?('faixa <strong>'+esc(fx.nome)+'</strong>'):'<strong>sem faixa de prêmio</strong>')+'.';
@@ -6230,6 +6236,9 @@ function _vgNum(x){var n=Number(x);return isFinite(n)?n:0;}
 function _vgEsc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 // dias uteis (seg a sab) que ainda restam no mes corrente
 function _vgDiasUteis(){
+  var _rel=(typeof _rvMesRel==='function')?_rvMesRel():0;
+  if(_rel<0)return 0; // v84: mes fechado nao tem dia util pela frente
+  if(_rel>0){var _p=String(rvMesISO(currentMonth)).split('-'),_a=Number(_p[0]),_m=Number(_p[1])-1,_u=new Date(_a,_m+1,0).getDate(),_n=0;for(var _d=1;_d<=_u;_d++){if(new Date(_a,_m,_d).getDay()!==0)_n++;}return _n;}
   var hoje=new Date(), ano=hoje.getFullYear(), mes=hoje.getMonth();
   var ult=new Date(ano,mes+1,0).getDate(), n=0;
   for(var d=hoje.getDate(); d<=ult; d++){ var dia=new Date(ano,mes,d).getDay(); if(dia!==0)n++; }
@@ -8037,7 +8046,7 @@ function renderMeuMes(){
   h+=rvGTermo({valor:vend,meta:alvo,ritmoPct:ritmoPct,rotulo:prox?('Vendido — rumo a '+prox.nome):'Vendido no mês'});
   h+='<div class="av-nota av-mudo vm-explica">A linha de chegada aqui é a <b>sua próxima faixa</b>, não a meta da loja.</div>';
   if(prox&&!soc){
-    h+='<div class="av-nota" style="color:'+RV_COR_AT+'">Faltam <b>'+fmt(prox.min-vend)+'</b> para '+_vgEsc(prox.nome)+
+    h+='<div class="av-nota" style="color:'+RV_COR_AT+'">'+(_rvMesRel()<0?'O mês fechou. Faltaram':'Faltam')+' <b>'+fmt(prox.min-vend)+'</b> para '+_vgEsc(prox.nome)+
        ' ('+rvPctFaixa(prox.pct)+')'+(du.faltam>0?(' — <b>'+fmt((prox.min-vend)/du.faltam)+'</b> por dia útil nos '+du.faltam+' que faltam.'):'.')+'</div>';
   }else if(atual&&!soc){
     h+='<div class="av-nota" style="color:'+RV_COR_OK+'">Você já está na faixa mais alta: '+_vgEsc(atual.nome)+' ('+rvPctFaixa(atual.pct)+').</div>';
@@ -8165,7 +8174,7 @@ function renderAVistaVend(){
   h+=rvGTermo({valor:vend,meta:alvo,ritmoPct:ritmoPct,
       rotulo:prox?('Vendido — rumo a '+prox.nome):'Vendido no mês'});
   if(prox){
-    h+='<div class="av-nota" style="font-size:12.5px;color:#A04F00">Faltam <b>'+fmt(prox.min-vend)+'</b> para '+_vgEsc(prox.nome)+
+    h+='<div class="av-nota" style="font-size:12.5px;color:#A04F00">'+(_rvMesRel()<0?'O mês fechou. Faltaram':'Faltam')+' <b>'+fmt(prox.min-vend)+'</b> para '+_vgEsc(prox.nome)+
        ' ('+rvPctFaixa(prox.pct)+')'+(du.faltam>0?(' — '+fmt((prox.min-vend)/du.faltam)+' por dia útil nos '+du.faltam+' que faltam.'):'.')+'</div>';
   }else if(atual){
     h+='<div class="av-nota" style="font-size:12.5px;color:#17795E">Você já está na faixa mais alta: '+_vgEsc(atual.nome)+' ('+rvPctFaixa(atual.pct)+').</div>';
@@ -8412,7 +8421,7 @@ function renderAVista(){
   h+='<div class="av-card">'+rvGTermo({valor:vendido,meta:meta,ritmoPct:ritmoPct,rotulo:'Vendido no mês'})+_avisoMeta+'</div>';
   h+='<div class="av-card av-nums">'+
      '<div><div class="av-lbl">Projeção de fechamento</div><div class="av-num" style="color:'+(proj>=meta?RV_COR_OK:RV_COR_AT)+'">'+fmtShort(proj)+'</div>'+
-       '<div class="av-sub">no ritmo de hoje</div></div>'+
+       '<div class="av-sub">'+(_rvMesRel()<0?'mês fechado: é o resultado final':'no ritmo de hoje')+'</div></div>'+
      '<div><div class="av-lbl">'+(falta>0?'Falta por dia útil':'Meta já batida')+'</div>'+
        '<div class="av-num">'+(falta>0?fmtShort(porDia):'✓')+'</div>'+
        '<div class="av-sub">'+(falta>0?(du.faltam+' dia(s) útil(eis) pela frente'):('sobrou '+fmt(vendido-meta)))+'</div></div>'+
