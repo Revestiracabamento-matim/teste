@@ -758,6 +758,18 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
 #indImportMsg .ind-tab select{padding:6px 8px;font-size:12px}
 @media(max-width:768px){#indImportMsg .ind-tab{min-width:640px}}
 
+/* ===== v82: painel do vendedor mais enxuto ===== */
+#vmCorpo .av-card.rv-exp .vm-explica{display:block}
+.vm-rank-l{display:flex;align-items:baseline;gap:10px;margin-top:6px}
+.vm-rank-n{font-size:34px;font-weight:700;color:#00635F;line-height:1}
+.vm-rank-s{font-size:13px;color:var(--muted)}
+.rv-dobra-q{font-size:12px;font-weight:500;color:var(--muted);margin-left:6px}
+.cl-duo{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:600px){.cl-duo{grid-template-columns:1fr}}
+.cl-duo-t{font-size:12px;font-weight:700;color:var(--muted);margin:4px 0 4px}
+.cl-lin{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.cl-lin b{white-space:nowrap}
+.cl-lin small{display:block;color:var(--muted);font-size:11px}
 /* ===== v81: acabamento visual — limpo e didatico =====
    1) explicacoes fixas ficam atras do "?" (quem tiver duvida, toca)
    2) caixas de numero compactas, alinhadas a esquerda, numero em cor neutra
@@ -897,7 +909,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
   </div>
 
   <!-- TABS VENDEDOR -->
-  <div class="rv-selo">PAINEL v81</div>
+  <div class="rv-selo">PAINEL v82</div>
   <div class="tabs-wrap">
   <div class="tabs hidden" id="vendTabs">
     <button class="tab-btn active" onclick="tab(this,'vt-meumes')"><i class=ic-grafico></i> Meu Mês</button>
@@ -1547,32 +1559,28 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
   <!-- ===================== CONFIGURAÇÕES ===================== -->
   <!-- CLIENTES (v35) — quem comprou, quem voltou, quem sumiu no meio da obra -->
   <div id="t-clientes" class="tab-pane">
-    <div class="alert alert-info">Uma obra não compra uma vez: compra piso, depois louça, depois metais. Esta tela mostra quem já comprou e parou de voltar.</div>
+    <div class="alert alert-info">Quem mais e quem menos comprou da loja, no mês ou no ano — para reconhecer os melhores clientes (brinde de fim de ano) e enxergar quem comprou pouco. Conta pelo relatório de Vendas Realizadas; no mês sem esse relatório, pelo que entrou.</div>
     <div class="metrics c4">
       <div class="metric metric-top"><div class="metric-lbl">Clientes</div><div class="metric-val" id="cl-qtd">0</div><div style="font-size:11px;color:var(--muted)" id="cl-periodo">—</div></div>
-      <div class="metric metric-top-green"><div class="metric-lbl">Compraram mais de uma vez</div><div class="metric-val" style="color:var(--success)" id="cl-recompra">0%</div><div style="font-size:11px;color:var(--muted)" id="cl-recompraqtd">0 clientes</div></div>
-      <div class="metric metric-top"><div class="metric-lbl">Valor médio por cliente</div><div class="metric-val" id="cl-ticket">R$ 0</div><div style="font-size:11px;color:var(--muted)">soma de todas as compras dele</div></div>
-      <div class="metric metric-top-orange"><div class="metric-lbl">Parados há mais de 30 dias</div><div class="metric-val" style="color:var(--orange)" id="cl-parados">0</div><div style="font-size:11px;color:var(--muted)">obra que pode estar comprando fora</div></div>
+      <div class="metric metric-top"><div class="metric-lbl">Total comprado</div><div class="metric-val" id="cl-total">R$ 0</div></div>
+      <div class="metric metric-top"><div class="metric-lbl">Valor médio por cliente</div><div class="metric-val" id="cl-ticket">R$ 0</div></div>
+      <div class="metric metric-top"><div class="metric-lbl">Maior cliente</div><div class="metric-val" style="font-size:16px" id="cl-top">—</div><div style="font-size:11px;color:var(--muted)" id="cl-top-v"></div></div>
     </div>
     <div class="card">
       <div class="card-hd" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
         <h3 class="card-title">Clientes</h3>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <select class="filter-input" id="clFiltro" onchange="renderClientes()">
-            <option value="parados">Parados há mais de 30 dias</option>
-            <option value="umavez">Compraram só uma vez</option>
-            <option value="voltaram">Voltaram (2 ou mais compras)</option>
-            <option value="todos">Todos</option>
-          </select>
-          <select class="filter-input" id="clVend" onchange="renderClientes()"><option value="">Todos os vendedores</option></select>
+          <select class="filter-input" id="clPer" onchange="_clLim=50;renderClientes()"><option value="ano">No ano</option><option value="mes">No mês</option></select>
+          <select class="filter-input" id="clFiltro" onchange="_clLim=50;renderClientes()"><option value="mais">Quem mais comprou</option><option value="menos">Quem menos comprou</option></select>
+          <select class="filter-input" id="clVend" onchange="_clLim=50;renderClientes()"><option value="">Todos os vendedores</option></select>
           <input class="filter-input" id="clBusca" placeholder="Buscar cliente" oninput="renderClientes()">
         </div>
       </div>
       <div style="overflow-x:auto">
-        <table><thead><tr><th>Cliente</th><th>Compras</th><th>Total</th><th>Primeira</th><th>Última</th><th>Parado há</th><th>Vendedor</th></tr></thead>
-        <tbody id="clTbl"><tr><td class="empty-row" colspan="7">Sem vendas registradas</td></tr></tbody></table>
+        <table><thead><tr><th>#</th><th>Cliente</th><th>Compras</th><th>Total</th><th>Última compra</th><th>Vendedor</th></tr></thead>
+        <tbody id="clTbl"><tr><td class="empty-row" colspan="6">Sem vendas registradas</td></tr></tbody></table>
       </div>
-      <div style="font-size:11px;color:var(--muted);margin-top:8px">Considera todas as vendas de todos os meses carregados. Clientes com o mesmo nome escrito de formas diferentes contam como um só.</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:8px">Clientes com o mesmo nome escrito de formas diferentes contam como um só. "Venda à vista" e consumidor sem nome ficam de fora.</div>
     </div>
   </div>
 
@@ -1680,6 +1688,18 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
       </div>
     </div>
 
+    <!-- v82: POS-VENDA -->
+    <div class="card">
+      <div class="card-hd"><h3 class="card-title">Controle de pós-venda</h3></div>
+      <div class="form-row">
+        <div class="field">
+          <label>Contar pós-venda a partir de</label>
+          <input id="cfgPvInicio" type="date" style="padding:10px;border:1.5px solid var(--border);border-radius:8px;font-size:16px;width:100%;max-width:250px">
+          <div style="font-size:12px;color:var(--muted);margin-top:6px">Venda a partir desta data entra no índice de pós-venda e, enquanto não estiver completa, continua na lista do vendedor nos meses seguintes. Nada é apagado. Vazio = conta todas.</div>
+        </div>
+      </div>
+    </div>
+
     <button class="btn btn-teal" style="margin-top:8px;padding:14px 32px;font-size:15px" onclick="salvarConfig()"><i class=ic-salvar></i> Salvar Configurações</button>
     <div id="cfgMsg" style="margin-top:12px"></div>
   </div>
@@ -1734,11 +1754,11 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
       <div id="vd-projecao" style="display:none;margin-top:12px;padding:10px 12px;background:var(--bg);border-radius:8px;font-size:13px;line-height:1.5"></div>
     </div>
     <div class="card" id="vdExtratoCard" style="display:none">
-      <div class="card-hd"><h3 class="card-title">Extrato da minha premiação</h3><span class="badge b-blue" id="vdExtSelo">—</span></div>
+      <div class="card-hd"><h3 class="card-title">Meu prêmio do mês</h3><span class="badge b-blue" id="vdExtSelo">—</span></div>
       <div id="vdExtrato"></div>
     </div>
 
-    <div class="big-meta">
+    <div class="big-meta vd-dup">
       <div class="big-card big-card-teal">
         <div class="big-card-lbl"><i class=ic-trofeu></i> Minha Posição na Equipe</div>
         <div class="big-card-val" id="vd-posicao">—</div>
@@ -1760,7 +1780,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
       <div class="metric metric-top-red"><div class="metric-lbl">Pós-venda em Aberto</div><div class="metric-val" style="color:var(--danger)" id="vd-pvaberto">0</div></div>
       <div class="metric metric-top" style="position:relative"><div class="metric-lbl">Índice Pós-venda Acumulado</div><div class="metric-val" id="vd-pvidx" style="font-size:20px">—</div><div style="font-size:11px;color:var(--muted);margin-top:4px" id="vd-pvidx-sub"></div></div>
     </div>
-    <div class="card" id="vdEuCard">
+    <div class="card rv-dobra" id="vdEuCard">
       <div class="card-hd"><h3 class="card-title">Eu comparado comigo</h3><span class="badge b-blue">só seus números</span></div>
       <div id="vdEu"></div>
     </div>
@@ -1774,12 +1794,17 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
       <div class="metric metric-top"><div class="metric-lbl">Ticket</div><div class="metric-val" id="vv-ticket">R$ 0</div><div style="font-size:11px;color:var(--muted)" id="vv-ticket-sub">por O.S.</div></div>
       <div class="metric metric-top-green"><div class="metric-lbl">Faixa</div><div class="metric-val" style="font-size:18px" id="vv-faixa">—</div></div>
     </div>
-    <div class="card">
-      <div class="card-hd"><h3 class="card-title">Minhas Vendas do Mês</h3></div>
+    <div class="card rv-dobra" id="vvVendasCard">
+      <div class="card-hd"><h3 class="card-title">Minhas Vendas do Mês <span class="rv-dobra-q" id="vvVendasQ"></span></h3></div>
       <div class="tbl-wrap"><table>
         <thead><tr><th>Data</th><th>Cliente</th><th>O.S.</th><th>Valor</th></tr></thead>
         <tbody id="vvVendas"><tr><td class="empty-row" colspan="4">Nenhuma</td></tr></tbody>
       </table></div>
+    </div>
+    <div class="card rv-dobra" id="vvCliCard">
+      <div class="card-hd"><h3 class="card-title">Meus clientes <span class="rv-dobra-q" id="vvCliQ"></span></h3></div>
+      <div class="filter-row"><select id="vvCliPer" class="filter-input" onchange="renderMeusClientes()"><option value="mes">No mês</option><option value="ano">No ano</option></select></div>
+      <div class="cl-duo"><div><div class="cl-duo-t">Quem mais comprou</div><div id="vvCliMais"></div></div><div><div class="cl-duo-t">Quem menos comprou</div><div id="vvCliMenos"></div></div></div>
     </div>
     <div class="card">
       <div class="card-hd"><h3 class="card-title">Entregas Agendadas — Toda a Loja</h3></div>
@@ -1806,9 +1831,9 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
       <div id="vorcImportMsg" style="margin-top:12px"></div>
     </div>
 
-    <div class="card">
-      <div class="card-hd" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 class="card-title">Meus Orçamentos Abertos</h3>
-        <button class="btn btn-sm btn-teal" onclick="rvAbrirCasar('vend')" title="Procura os seus orçamentos que já viraram venda"><i class=ic-link></i> Casar com minhas vendas</button></div>
+    <div class="card rv-dobra" id="voOrcCard">
+      <div class="card-hd" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 class="card-title">Meus Orçamentos <span class="rv-dobra-q" id="voOrcQ"></span></h3>
+        <button class="btn btn-sm btn-teal" onclick="event.stopPropagation();rvDobraAbrir('voOrcCard');rvAbrirCasar('vend')" title="Procura os seus orçamentos que já viraram venda"><i class=ic-link></i> Casar com minhas vendas</button></div>
       <div id="vorcCasarMsg" style="margin-bottom:10px"></div>
       <div id="vorcCasarBox" class="hidden rv-par-box"><div id="vorcCasarLista"></div></div>
       <div class="filter-row">
@@ -3537,7 +3562,7 @@ function renderRelatorio(){
   R.linhas.forEach(function(L){
     const f=L.P.faixa;
     const pvCell=L.pvSemVenda
-        ?'<span style="font-weight:700;color:var(--muted)">—</span><br><small style="color:var(--muted)">sem venda registrada</small>'
+        ?'<span style="font-weight:700;color:var(--muted)">—</span><br><small style="color:var(--muted)">'+(pvInicioMs()>Date.now()?('pós-venda conta a partir de '+_epDataBR(pvInicioMs())):'sem venda registrada')+'</small>'
       :('<span style="font-weight:700;color:'+(L.pvOk?'var(--success)':'var(--danger)')+'">'+L.pvIdx+'%</span><br><small style="color:var(--muted)">'+(L.pvOk?'<i class=ic-ok></i> Elegível':'<i class=ic-alerta></i> '+L.pvIdx+'%/'+L.pvMin+'% mín.')+'</small>');
     const okTot=L.pvOk&&L.cartOk;
     if(!L.P.socio)totalPremios+=L.total;
@@ -3584,6 +3609,7 @@ function renderConfig(){
   const el2=document.getElementById('cfgMeta');if(el2)el2.value=(Number(S.meta)>0?S.meta:''); // v81: nunca mostra 400.000 inventado
   const el3=document.getElementById('cfgBonus');if(el3)el3.value=cfg.bonusColetivo||150;
   const elRP=document.getElementById('cfgRtPct');if(elRP)elRP.value=Math.round(rvRtPct()*10000)/100;
+  const elPI=document.getElementById('cfgPvInicio');if(elPI){var _pi=pvInicioMs();elPI.value=_pi?new Date(_pi).toISOString().slice(0,10):'';}
   const elEI=document.getElementById('cfgEntInicio');if(elEI){var _ei=epInicioMs();elEI.value=_ei?new Date(_ei).toISOString().slice(0,10):'';}
   
   // Renderizar tabela de faixas
@@ -3634,6 +3660,7 @@ function salvarConfig(){if(!rvPode('config')){rvBloqueado('a regra de premiacao 
   G.config.faixas=novasFaixas;
   // v74: controle de entregas (vazio = desligado, gravado como texto para a planilha nao trocar o formato)
   var _rpEl=document.getElementById('cfgRtPct');if(_rpEl){var _rpV=Number(String(_rpEl.value).replace(',','.'));if(String(_rpEl.value).trim()!==''&&isFinite(_rpV)&&_rpV>=0)G.config.rtPct=String(_rpV);}
+  var _piEl=document.getElementById('cfgPvInicio');if(_piEl){var _piV=String(_piEl.value||'').trim();G.config.pvInicio=_piV?('d'+_piV):'tudo';}
   var _eiEl=document.getElementById('cfgEntInicio');if(_eiEl){var _eiV=String(_eiEl.value||'').trim();G.config.entregaInicio=_eiV?('d'+_eiV):'desligado';}
   
   saveGlobal();renderAll();
@@ -3642,42 +3669,38 @@ function salvarConfig(){if(!rvPode('config')){rvBloqueado('a regra de premiacao 
 }
 
 // ===== ÍNDICE DE PÓS-VENDA ACUMULADO =====
-function calcIndicePosvenda(nomeVendedor){
-  // Índice acumulado: todas as vendas de todos os meses — lê do cache _allData
-  var totalVendas=0,totalCompletos=0;
-  var ad=_allData||{};
-  Object.keys(ad).forEach(function(mes){
-    var d=ad[mes]||{};
-    var vendas=(d.vendas||[]).filter(function(v){return normStr(v.vendedor)===normStr(nomeVendedor)&&Number(v.valor)>0;});
-    var pv=d.posvenda||{};
-    totalVendas+=vendas.length;
-    totalCompletos+=vendas.filter(function(v){
-      var p=pv[v.os]||{};
-      return p.fotoStatus==='coletada'&&p.avalStatus==='coletada'&&p.follow30==='realizado';
-    }).length;
+// v82: pos-venda a partir de uma data (padrao 01/01/2027, quando o painel chega aos vendedores).
+var PV_INICIO_PADRAO='2027-01-01';
+function pvInicioMs(){var c=(G&&G.config)||{};var x=c.pvInicio;if(x===undefined||x===null||x==='')return _epDataCfgMs(PV_INICIO_PADRAO);if(String(x)==='tudo')return 0;return _epDataCfgMs(x);}
+function _pvSt(p){p=p||{};var comp=p.fotoStatus==='coletada'&&p.avalStatus==='coletada'&&p.follow30==='realizado';var algum=p.fotoStatus==='coletada'||p.avalStatus==='coletada'||p.follow3==='realizado'||p.follow15==='realizado'||p.follow30==='realizado';return comp?'completo':(algum?'parcial':'pendente');}
+// uma linha por O.S. (sem repetir parcela), com o pos-venda mais adiantado que existir em qualquer mes
+function rvPVTodas(nome){
+  var ad=_allData||{},ini=pvInicioMs(),mapa={},nv={pendente:0,parcial:1,completo:2};
+  MONTHS.forEach(function(m){
+    var d=(m===currentMonth&&S)?S:ad[m];if(!d)return;var pvm=d.posvenda||{};
+    (d.vendas||[]).forEach(function(v){
+      if(!v||!(Number(v.valor)>0))return;
+      if(nome&&normStr(v.vendedor)!==normStr(nome))return;
+      var ms=dataMs(v.data);if(ini&&(!ms||ms<ini))return;
+      var b=osBase(v.os);if(!b)return;
+      var x=mapa[b]||(mapa[b]={os:b,cliente:v.cliente,vendedor:v.vendedor,data:v.data,valor:0,parcelas:0,mes:m,pv:{},pvMes:null});
+      x.valor+=_vgNum(v.valor);x.parcelas++;x.mes=m;if(dataMs(v.data)<dataMs(x.data))x.data=v.data;
+      var p=pvm[b];if(p&&(!x.pvMes||nv[_pvSt(p)]>=nv[_pvSt(x.pv)])){x.pv=p;x.pvMes=m;}
+    });
   });
-  // v56: sem venda nenhuma nao existe indice. Devolver 100 aqui pintava de verde
-  // quem nunca vendeu e, pior, pintava TODOS de verde enquanto os dados nao carregavam.
-  if(totalVendas<=0)return null;
-  return Math.round(totalCompletos/totalVendas*100);
+  return Object.keys(mapa).map(function(k){return mapa[k];});
+}
+function calcIndicePosvenda(nomeVendedor){
+  // v82: cada O.S. conta uma vez (antes cada parcela contava, e a parcela /02 nunca achava o pos-venda gravado na O.S.-base)
+  var L=rvPVTodas(nomeVendedor);
+  if(!L.length)return null;
+  return Math.round(L.filter(function(x){return _pvSt(x.pv)==='completo';}).length/L.length*100);
 }
 
 function calcBonusPosvenda(nomeVendedor,mes){
-  // Conta pós-vendas COMPLETOS realizados NESTE MÊS (pela dataF30)
-  // Soma de todos os meses para encontrar F30 feito no mês em questão
+  // Conta pos-vendas COMPLETOS com o retorno de 30 dias feito NESTE MES (pela dataF30). v82: uma vez por O.S.
   var anoMes=mes.replace(/([a-z]+)_(\d+)/,'$2').slice(0,4)+'-'+mesNumero(mes.split('_')[0]);
-  var count=0;
-  var ad=_allData||{};
-  Object.keys(ad).forEach(function(m){
-    var d=ad[m]||{};
-    var vendas=(d.vendas||[]).filter(function(v){return normStr(v.vendedor)===normStr(nomeVendedor)&&Number(v.valor)>0;});
-    var pv=d.posvenda||{};
-    vendas.forEach(function(v){
-      var p=pv[v.os]||{};
-      if(p.follow30==='realizado'&&p.dataF30&&p.dataF30.startsWith(anoMes))count++;
-    });
-  });
-  return count;
+  return rvPVTodas(nomeVendedor).filter(function(x){var p=x.pv||{};return p.follow30==='realizado'&&p.dataF30&&String(p.dataF30).indexOf(anoMes)===0;}).length;
 }
 
 function mesNumero(nome){
@@ -5084,6 +5107,7 @@ function dataConclusaoPorOS(os){return infoEntregaPorOS(os).dataConclusao||'';}
 // D+3 conta da PRIMEIRA entrega; D+45 e D+90 contam da CONCLUSÃO da O.S.
 function followLiberado(os,diasMinimos){
   var de=diasMinimos<=3?dataEntregaPorOS(os):dataConclusaoPorOS(os);
+  if(!de)de=_pvDataRetirada(os);
   if(!de)return false;
   var msEntrega=dataMs(de);
   if(!msEntrega)return false;
@@ -5092,8 +5116,17 @@ function followLiberado(os,diasMinimos){
 }
 function _fmtLib(base,dias){var ms=dataMs(base);if(!ms)return '';var d=new Date(ms+dias*86400000);return (d.getDate()<10?'0':'')+d.getDate()+'/'+((d.getMonth()+1)<10?'0':'')+(d.getMonth()+1);}
 // Texto explicando ao vendedor/admin quando cada acompanhamento libera
+// v82: venda marcada como retirada na loja nao tem entrega — conta da data da venda
+function _pvDataRetirada(os){
+  var b=osBase(os),ad=_allData||{},achou='';
+  var olha=function(l){(l||[]).forEach(function(v){if(!achou&&v&&osBase(v.os)===b&&vendaDispensada(v)){var ms=dataMs(v.data);if(ms)achou=new Date(ms).toISOString().slice(0,10);}});};
+  olha(S.vendas);
+  if(!achou)MONTHS.forEach(function(m){if(!achou&&ad[m])olha(ad[m].vendas);});
+  return achou;
+}
 function avisoFollow(os){
   var i=infoEntregaPorOS(os);
+  if(!i.dataEntrega&&_pvDataRetirada(os)){var _rt=_pvDataRetirada(os);return 'Retirada na loja: os acompanhamentos contam da data da venda ('+fmtDataBR(_rt)+'). '+(followLiberado(os,3)?'D+3 liberado':'D+3 libera em '+_fmtLib(_rt,3))+' · '+(followLiberado(os,45)?'D+45 liberado':'D+45 libera em '+_fmtLib(_rt,45))+' · '+(followLiberado(os,90)?'D+90 liberado':'D+90 libera em '+_fmtLib(_rt,90));}
   if(!i.dataEntrega){
     if(i.situacao==='agendada')return 'Entrega agendada'+(i.dataPrevista?' — previsão '+_fmtLib(i.dataPrevista,0):'')+'. Ainda não finalizada no app. D+3 libera 3 dias após a primeira entrega.';
     return 'Aguardando entrega finalizada para liberar acompanhamentos.';
@@ -5227,8 +5260,10 @@ function renderVendVendas(){
   var _tkMvS=document.getElementById('vv-ticket-sub');if(_tkMvS)_tkMvS.textContent=_tkMv.os+' O.S. · sobre o recebido';
   document.getElementById('vv-faixa').innerHTML=getFaixa(rvBaseFaixa(currentMonth,me.name)); // v46: faixa pelo vendido
   document.getElementById('vvVendas').innerHTML=qtd?[...my].reverse().map(v=>('<tr><td>'+(fmtDataBR(v.data))+'</td><td>'+(esc(v.cliente))+'</td><td><code>'+(esc(v.os))+'</code></td><td>'+(fmt(v.valor))+'</td></tr>')).join(''):'<tr><td class="empty-row" colspan="4">Nenhuma venda. Reimporte CSV corretamente.</td></tr>';
+  var _vq=document.getElementById('vvVendasQ');if(_vq)_vq.textContent=qtd?('('+qtd+' · '+fmtShort(total)+')'):'(nenhuma)';
   popularFiltroVendEnt();
   renderVendEntregas();
+  try{renderMeusClientes();}catch(e){console.error('renderMeusClientes',e);}
 }
 const SITUACAO_LABEL={sem_entrega:'—',agendada:'<i class=ic-relogio></i> Agendada',em_parcial:'<i class=ic-ampulheta></i> Entrega parcial (pendência)',concluida:'<i class=ic-ok></i> Concluída'};
 function popularFiltroVendEnt(){
@@ -5263,6 +5298,7 @@ function renderVendOrcs(){
   const fTxt=((document.getElementById('voFiltroTexto')||{}).value||'').toLowerCase();
   const fStatus=(document.getElementById('voFiltroStatus')||{}).value||'';
   let my=S.orcamentos.filter(o=>normStr(o.vendedor)===normStr(me.name));
+  var _voQ=document.getElementById('voOrcQ');if(_voQ){var _ab=my.filter(rvOrcAberto);_voQ.textContent='('+_ab.length+' em aberto · '+fmtShort(_ab.reduce(function(a,o){return a+_vgNum(o.valor);},0))+')';}
   my=rvFiltroOrigem(my,rvPreencherMesOrigem('voFiltroMes',my,'<option value="">Todos os meses</option><option value="antes">Só de meses anteriores</option>')); // v42
   var _vaf=document.getElementById('voFiltroAguard');if(_vaf&&!_vaf.options.length)_vaf.innerHTML=AGUARD_FILTRO;
   my=rvFiltroAguard(my,_vaf?_vaf.value:''); // v44
@@ -5314,21 +5350,31 @@ function compareOS(a,b){
   if(na&&nb&&na!==nb)return na-nb;
   return a.localeCompare(b);
 }
+var _vpvLim=20;
+function _pvDe(v){var b=osBase(v.os);if(v._de&&v._de!==currentMonth){var d=(_allData||{})[v._de]||{};return (d.posvenda||{})[b]||{};}return S.posvenda[b]||{};}
+// v82: pos-venda incompleto de meses anteriores (a partir do inicio configurado) continua na lista ate ser feito
+function rvPVCarregadas(nome,jaTem){
+  var ci=MONTHS.indexOf(currentMonth);jaTem=jaTem||{};
+  return rvPVTodas(nome).filter(function(x){return !jaTem[x.os]&&MONTHS.indexOf(x.mes)<ci&&_pvSt(x.pv)!=='completo';})
+    .map(function(x){return {os:x.os,cliente:x.cliente,vendedor:x.vendedor,data:x.data,valor:x.valor,parcelas:x.parcelas,_de:x.pvMes||x.mes};});
+}
 function renderVendPV(){
   const fTxt=((document.getElementById('vpvFiltroTexto')||{}).value||'').toLowerCase();
   const fStatus=(document.getElementById('vpvFiltroStatus')||{}).value||'';
   let my=vendasUnicasPV().filter(v=>normStr(v.vendedor)===normStr(me.name));
-  my=my.slice().sort((a,b)=>compareOS(a.os,b.os));
+  var ja={};my.forEach(function(v){ja[osBase(v.os)]=1;});
+  my=my.concat(rvPVCarregadas(me.name,ja));
+  my=my.slice().sort((a,b)=>{if(!!a._de!==!!b._de)return a._de?1:-1;if(a._de&&b._de&&a._de!==b._de)return MONTHS.indexOf(b._de)-MONTHS.indexOf(a._de);return compareOS(a.os,b.os);});
   let completos=0,parciais=0,pendentes=0;
-  my.forEach(v=>{const pv=S.posvenda[osBase(v.os)]||{};const comp=pv.fotoStatus==='coletada'&&pv.avalStatus==='coletada'&&pv.follow30==='realizado';const algum=pv.fotoStatus==='coletada'||pv.avalStatus==='coletada'||pv.follow3==='realizado'||pv.follow15==='realizado'||pv.follow30==='realizado';if(comp)completos++;else if(algum)parciais++;else pendentes++;});
+  my.forEach(v=>{const st=_pvSt(_pvDe(v));if(st==='completo')completos++;else if(st==='parcial')parciais++;else pendentes++;});
   const tEl=document.getElementById('vpv-total');if(tEl)tEl.textContent=my.length;
   const cEl=document.getElementById('vpv-completo');if(cEl)cEl.textContent=completos;
   const pEl=document.getElementById('vpv-parcial');if(pEl)pEl.textContent=parciais;
   const peEl=document.getElementById('vpv-pendente');if(peEl)peEl.textContent=pendentes;
   let lista=my;
   if(fTxt)lista=lista.filter(v=>(v.os||'').toLowerCase().includes(fTxt)||(v.cliente||'').toLowerCase().includes(fTxt));
-  if(fStatus){lista=lista.filter(v=>{const pv=S.posvenda[osBase(v.os)]||{};const comp=pv.fotoStatus==='coletada'&&pv.avalStatus==='coletada'&&pv.follow30==='realizado';const algum=pv.fotoStatus==='coletada'||pv.avalStatus==='coletada'||pv.follow3==='realizado'||pv.follow15==='realizado'||pv.follow30==='realizado';const st=comp?'completo':algum?'parcial':'pendente';return st===fStatus;});}
-  document.getElementById('vpvTable').innerHTML=lista.length?lista.map(v=>{const pv=S.posvenda[osBase(v.os)]||{};const completo=pv.fotoStatus==='coletada'&&pv.avalStatus==='coletada'&&pv.follow30==='realizado';const sem=completo?'semafor-green':(pv.fotoStatus==='coletada'||pv.avalStatus==='coletada')?'semafor-yellow':'semafor-red';const linkFoto=rvUrlSegura(pv.fotoLink)?('<a href="'+(rvUrlSegura(pv.fotoLink))+'" target="_blank" rel="noopener noreferrer" style="color:var(--teal)"><i class=ic-link></i></a>'):'—';const parcInfo=v.parcelas>1?(' <span class="badge b-blue" style="font-size:9px">'+(v.parcelas)+' faturas</span>'):'';return ('<tr><td><span class="semafor '+(sem)+'"></span></td><td><code>'+(esc(v.os))+'</code>'+(parcInfo)+'</td><td>'+(esc(v.cliente))+'</td><td>'+(pv.fotoStatus==='coletada'?'<i class=ic-ok></i>':'<i class=ic-nao></i>')+'</td><td>'+(linkFoto)+'</td><td>'+(pv.avalStatus==='coletada'?'<i class=ic-ok></i>':'<i class=ic-nao></i>')+'</td><td>'+(pv.follow3==='realizado'?'<i class=ic-ok></i>':'<i class=ic-nao></i>')+'</td><td>'+(pv.follow15==='realizado'?'<i class=ic-ok></i>':'<i class=ic-nao></i>')+'</td><td>'+(pv.follow30==='realizado'?'<i class=ic-ok></i>':'<i class=ic-nao></i>')+'</td><td><button class="btn btn-sm btn-ghost" onclick="editarVendPV(\''+(escJs(v.os))+'\')">Editar</button></td></tr>');}).join(''):'<tr><td class="empty-row" colspan="10">Nenhuma</td></tr>';}
+  if(fStatus)lista=lista.filter(v=>_pvSt(_pvDe(v))===fStatus);
+  document.getElementById('vpvTable').innerHTML=lista.length?lista.slice(0,_vpvLim).map(v=>{const pv=_pvDe(v);const completo=_pvSt(pv)==='completo';const sem=completo?'semafor-green':(pv.fotoStatus==='coletada'||pv.avalStatus==='coletada')?'semafor-yellow':'semafor-red';const linkFoto=rvUrlSegura(pv.fotoLink)?('<a href="'+(rvUrlSegura(pv.fotoLink))+'" target="_blank" rel="noopener noreferrer" style="color:var(--teal)"><i class=ic-link></i></a>'):'—';const parcInfo=v.parcelas>1?(' <span class="badge b-blue" style="font-size:9px">'+(v.parcelas)+' faturas</span>'):'';const mesTag=v._de?(' <span class="badge b-gray" style="font-size:10px" title="pós-venda pendente de mês anterior">'+_rvMesCurto(v._de)+'</span>'):'';return ('<tr><td><span class="semafor '+(sem)+'"></span></td><td><code>'+(esc(v.os))+'</code>'+(parcInfo)+mesTag+'</td><td>'+(esc(v.cliente))+'</td><td>'+(pv.fotoStatus==='coletada'?'<i class=ic-ok></i>':'<i class=ic-nao></i>')+'</td><td>'+(linkFoto)+'</td><td>'+(pv.avalStatus==='coletada'?'<i class=ic-ok></i>':'<i class=ic-nao></i>')+'</td><td>'+(pv.follow3==='realizado'?'<i class=ic-ok></i>':'<i class=ic-nao></i>')+'</td><td>'+(pv.follow15==='realizado'?'<i class=ic-ok></i>':'<i class=ic-nao></i>')+'</td><td>'+(pv.follow30==='realizado'?'<i class=ic-ok></i>':'<i class=ic-nao></i>')+'</td><td><button class="btn btn-sm btn-ghost" onclick="editarVendPV(\''+(escJs(v.os))+'\')">Editar</button></td></tr>');}).join('')+_listaMais(lista.length,_vpvLim,'_vpvLim',10,'renderVendPV'):'<tr><td class="empty-row" colspan="10">Nenhuma</td></tr>';}
 function editarVendPV(os){rvDobraAbrir('vpvFormCard');document.getElementById('vpvOS').value=os;carregarPVexistente(os);var _btPV=document.querySelector('[onclick="tab(this,\'vt-posvenda\')"]');if(_btPV)_btPV.click();window.scrollTo(0,0);}
 
 // ===== ORÇAMENTO VENDEDOR — modal edição com conversão e nº venda =====
@@ -5557,11 +5603,22 @@ function deleteVbnModal(){
 }
 
 // ===== VENDEDOR PÓS-VENDA LANÇAMENTO =====
+// v82: onde mora o pos-venda desta O.S. — no mes atual ou, se pendente de mes anterior, no mes de origem
+function _pvOrigem(os){
+  var b=osBase(String(os||'').trim().toUpperCase());
+  var cur=S.vendas.filter(function(v){return osBase(v.os)===b;});
+  if(cur.length||!me)return {mes:'',pv:S.posvenda[b],total:cur.reduce(function(s,v){return s+_vgNum(v.valor);},0)};
+  var c=rvPVCarregadas(me.name,{}).filter(function(x){return x.os===b;})[0];
+  if(!c)return {mes:'',pv:S.posvenda[b],total:0};
+  var d=(_allData||{})[c._de]||{};
+  return {mes:c._de,pv:(d.posvenda||{})[b],total:c.valor};
+}
 function carregarPVexistente(os){
   os=osBase((os||'').trim().toUpperCase());
-  const pv=S.posvenda[os];
+  var _po=_pvOrigem(os);
+  const pv=_po.pv;
   // Total da venda desta O.S. (modo principal: o valor da indicacao puxa o total da venda)
-  const totalVenda=S.vendas.filter(v=>osBase(v.os)===osBase(os)).reduce((s,v)=>s+_vgNum(v.valor),0);
+  const totalVenda=_po.total;
   // So age quando a O.S. corresponde a algo real (pos-venda salvo ou venda existente) — evita resetar campos durante a digitacao
   if(!pv && totalVenda<=0) return;
   const d=pv||{};
@@ -5595,6 +5652,13 @@ function carregarPVexistente(os){
   document.getElementById('vpvProfValor').value=(valorSalvo>0?valorSalvo:totalVenda).toFixed(2);
 }
 function saveVendorPV(){
+  // v82: pos-venda pendente de mes anterior e gravado no mes de origem (e la que o indice o procura)
+  var _os=osBase(String((document.getElementById('vpvOS')||{}).value||'').trim().toUpperCase());
+  var _po=_pvOrigem(_os);
+  if(_po.mes&&_po.mes!==currentMonth){var volta=currentMonth;_rvTrocaMes(_po.mes);try{_saveVendorPVNoMes();}finally{_rvTrocaMes(volta);renderAll();}return;}
+  _saveVendorPVNoMes();
+}
+function _saveVendorPVNoMes(){
   // Chave do pos-venda e SEMPRE a O.S.-base (V50633, nao V50633/02) — igual ao admin e a porta.
   const os=osBase(document.getElementById('vpvOS').value.trim().toUpperCase());
   if(!os){alert('Selecione ou digite a O.S.');return;}
@@ -5808,7 +5872,7 @@ function renderLigarHoje(){
   });
   var _pri={atrasado:0,hoje:1,sem:2};
   orcs.sort(function(a,b){var pa=_pri[a.ret.st],pb=_pri[b.ret.st];if(pa!==pb)return pa-pb;if(a.ret.st==='atrasado')return b.ret.dias-a.ret.dias;return (b.dias||0)-(a.dias||0);});
-  var sumidos=_lgClientesSumidos().sort(function(a,b){return b.dias-a.dias;});
+  var sumidos=[]; // v82: sai "comprou e parou de voltar" — cliente de acabamento nao e recorrente
   var total=orcs.length+sumidos.length;
   var q=document.getElementById('lgQtd');
   if(q){q.textContent=total;q.className='badge '+(total?'b-orange':'b-green');}
@@ -5843,7 +5907,7 @@ function renderLigarHoje(){
         return linha(c.nome,c.compras+' compra(s) — última em '+fmtDataBR(c.ultima),c.dias,c.total);
       }).join('')+_lgRodape('sum',_nS,sumidos.length);
   }
-  if(!html)html='<div style="padding:14px 0;color:var(--muted);font-size:13px">Nenhuma pendência de contato. Todo orçamento aberto tem retorno marcado e nenhum cliente seu está há mais de 30 dias sem comprar.</div>';
+  if(!html)html='<div style="padding:14px 0;color:var(--muted);font-size:13px">Nenhuma pendência de contato. Todo orçamento aberto tem retorno marcado.</div>';
   else html+='<div style="font-size:11px;color:var(--muted);margin-top:10px">Clique em Atualizar e marque a data do próximo contato: o orçamento some daqui até o dia marcado. Se a data passar, ele volta vermelho.</div>';
   alvo.innerHTML=html;
 }
@@ -5899,49 +5963,61 @@ function clPrepararSelect(){
     return '<option value="'+_vgEsc(n)+'">'+_vgEsc(n)+'</option>';}).join('');
   if(atual)sel.value=atual;
 }
+var _clLim=50;
+// v82: clientes de um periodo (mes atual ou ano do mes atual), por vendido; mes sem relatorio usa o recebido
+function rvClientesPeriodo(modo,vend){
+  var ad=_allData||{},ano=String(currentMonth).split('_')[1];
+  var meses=modo==='ano'?MONTHS.filter(function(m){return String(m).split('_')[1]===ano;}):[currentMonth];
+  var mapa={};
+  meses.forEach(function(m){
+    var d=(m===currentMonth)?S:ad[m];if(!d)return;
+    var rows=((d.vendido||[]).length?d.vendido:(d.vendas||[]));
+    rows.forEach(function(v,i){
+      if(!v||!v.cliente)return;var val=_vgNum(v.valor);if(!(val>0))return;
+      if(vend&&normStr(v.vendedor)!==normStr(vend))return;
+      var k=normStr(v.cliente);if(!k||/venda a vista|consumidor|^cliente$|balcao/.test(k))return;
+      var c=mapa[k]||(mapa[k]={nome:v.cliente,os:{},total:0,ultima:'',vend:{}});
+      c.total+=val;c.os[osBase(v.os)||(m+'#'+i)]=1;
+      var dt=String(rvDataISO(v.data)||'').slice(0,10);if(dt&&dt>c.ultima){c.ultima=dt;c.nome=v.cliente;}
+      if(v.vendedor)c.vend[v.vendedor]=(c.vend[v.vendedor]||0)+val;
+    });
+  });
+  return Object.keys(mapa).map(function(k){var c=mapa[k];var vs=Object.keys(c.vend).sort(function(a,b){return c.vend[b]-c.vend[a];});c.vendedor=vs[0]||'—';c.compras=Object.keys(c.os).length;return c;});
+}
 function renderClientes(){
   var tb=document.getElementById('clTbl');
   if(!tb)return;
-  var todos=clientesAgregados();
-  var qtd=todos.length;
-  var voltaram=todos.filter(function(c){return c.compras>1;});
-  var somaTotal=todos.reduce(function(a,c){return a+c.total;},0);
-  var parados=todos.filter(function(c){return c.paradoDias!==null&&c.paradoDias>30;});
-  document.getElementById('cl-qtd').textContent=qtd;
-  document.getElementById('cl-recompra').textContent=(qtd?Math.round(voltaram.length/qtd*100):0)+'%';
-  document.getElementById('cl-recompraqtd').textContent=voltaram.length+' cliente(s)';
-  document.getElementById('cl-ticket').textContent=fmtShort(qtd?somaTotal/qtd:0);
-  document.getElementById('cl-parados').textContent=parados.length;
-  var mesesComDado=MONTHS.filter(function(m){var d=(_allData||{})[m];return d&&d.vendas&&d.vendas.length;});
-  document.getElementById('cl-periodo').textContent=mesesComDado.length?(MLAB[mesesComDado[0]]+' a '+MLAB[mesesComDado[mesesComDado.length-1]]):'sem vendas';
-
-  var filtro=(document.getElementById('clFiltro')||{}).value||'parados';
+  var per=(document.getElementById('clPer')||{}).value||'ano';
+  var filtro=(document.getElementById('clFiltro')||{}).value||'mais';
   var vend=(document.getElementById('clVend')||{}).value||'';
   var busca=normStr((document.getElementById('clBusca')||{}).value||'');
+  var todos=rvClientesPeriodo(per,vend);
+  var soma=todos.reduce(function(a,c){return a+c.total;},0);
+  todos.sort(function(a,b){return b.total-a.total;});
+  var set=function(id,t){var e=document.getElementById(id);if(e)e.textContent=t;};
+  set('cl-qtd',todos.length);
+  set('cl-periodo',per==='ano'?('ano de '+String(currentMonth).split('_')[1]):(MLAB[currentMonth]||currentMonth));
+  set('cl-total',fmtShort(soma));
+  set('cl-ticket',fmtShort(todos.length?soma/todos.length:0));
+  set('cl-top',todos.length?todos[0].nome:'—');set('cl-top-v',todos.length?fmt(todos[0].total):'');
   var lista=todos.slice();
-  if(filtro==='parados')lista=lista.filter(function(c){return c.paradoDias!==null&&c.paradoDias>30;});
-  if(filtro==='umavez')lista=lista.filter(function(c){return c.compras===1;});
-  if(filtro==='voltaram')lista=lista.filter(function(c){return c.compras>1;});
-  if(vend)lista=lista.filter(function(c){return normStr(c.vendedor)===normStr(vend);});
+  if(filtro==='menos')lista.reverse();
+  var pos={};todos.forEach(function(c,i){pos[c.nome+'|'+c.total]=i+1;});
   if(busca)lista=lista.filter(function(c){return normStr(c.nome).indexOf(busca)>=0;});
-  lista.sort(function(a,b){
-    if(filtro==='voltaram'||filtro==='todos')return b.total-a.total;
-    return (b.paradoDias||0)-(a.paradoDias||0);
-  });
-  tb.innerHTML=lista.length?lista.slice(0,300).map(function(c){
-    var d=c.paradoDias;
-    var cor=(d===null)?'var(--muted)':(d>60?'var(--danger)':(d>30?'var(--orange)':'var(--success)'));
-    var txt=(d===null)?'—':(d+' dia'+(d===1?'':'s'));
-    return '<tr>'+
-      '<td><strong>'+_vgEsc(c.nome)+'</strong></td>'+
-      '<td>'+c.compras+(c.compras>1?' <span class="badge b-green">voltou</span>':'')+'</td>'+
-      '<td><strong>'+fmtShort(c.total)+'</strong></td>'+
-      '<td>'+fmtDataBR(c.primeira)+'</td>'+
-      '<td>'+fmtDataBR(c.ultima)+'</td>'+
-      '<td style="color:'+cor+';font-weight:600">'+txt+'</td>'+
-      '<td>'+_vgEsc(c.vendedor)+'</td>'+
-      '</tr>';
-  }).join(''):'<tr><td class="empty-row" colspan="7">Nenhum cliente neste filtro</td></tr>';
+  tb.innerHTML=lista.length?lista.slice(0,_clLim).map(function(c){
+    return '<tr><td style="color:var(--muted)">'+pos[c.nome+'|'+c.total]+'º</td><td><strong>'+_vgEsc(c.nome)+'</strong></td><td>'+c.compras+'</td><td><strong>'+fmt(c.total)+'</strong></td><td>'+fmtDataBR(c.ultima)+'</td><td>'+_vgEsc(c.vendedor)+'</td></tr>';
+  }).join('')+_listaMais(lista.length,_clLim,'_clLim',6,'renderClientes'):'<tr><td class="empty-row" colspan="6">Nenhum cliente neste período</td></tr>';
+}
+// v82: o vendedor ve so os clientes DELE
+function renderMeusClientes(){
+  var a=document.getElementById('vvCliMais'),b=document.getElementById('vvCliMenos');if(!a||!b||!me)return;
+  var per=(document.getElementById('vvCliPer')||{}).value||'mes';
+  var L=rvClientesPeriodo(per,me.name).sort(function(x,y){return y.total-x.total;});
+  var q=document.getElementById('vvCliQ');if(q)q.textContent='('+L.length+' cliente'+(L.length===1?'':'s')+(per==='ano'?' no ano':' no mês')+')';
+  var lin=function(c){return '<div class="cl-lin"><span>'+_vgEsc(c.nome)+'<small>'+c.compras+' compra'+(c.compras===1?'':'s')+(c.ultima?(' · última '+fmtDataBR(c.ultima)):'')+'</small></span><b>'+fmt(c.total)+'</b></div>';};
+  a.innerHTML=L.length?L.slice(0,10).map(lin).join(''):'<div class="av-mudo" style="font-size:13px;padding:8px 0">Nenhuma venda sua neste período.</div>';
+  var menos=L.length>10?L.slice(10).reverse().slice(0,10):[];
+  b.innerHTML=menos.length?menos.map(lin).join(''):'<div class="av-mudo" style="font-size:13px;padding:8px 0">'+(L.length?'Com até 10 clientes, todos já aparecem ao lado.':'—')+'</div>';
 }
 
 // ===================== v31 — MENU LATERAL (13 abas -> 6 secoes) =====================
@@ -6588,6 +6664,7 @@ function _exConta(p){
 }
 
 function rvVendExtrato(){
+  // v82: a conta em 3 passos vem primeiro; escada, regra e lista de O.S. ficam recolhidas
   var card=document.getElementById('vdExtratoCard'),el=document.getElementById('vdExtrato');if(!card||!el)return;
   card.style.display='';
   var p=rvPremio(me.name,currentMonth), ar=rvAReceber(me.name);
@@ -6596,19 +6673,22 @@ function rvVendExtrato(){
   var lin=function(rot,val,sub,cor){return '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)"><div style="font-size:13px;color:var(--mid)">'+rot+(sub?'<div style="font-size:11px;color:var(--muted)">'+sub+'</div>':'')+'</div><div style="font-size:18px;font-weight:700;white-space:nowrap;color:'+(cor||'var(--text)')+'">'+val+'</div></div>';};
   var h='';
   if(p.temVendido){
-    h+=_exRegra();
-    h+=lin('Vendi no mês',fmt(p.base),'é o que define a minha faixa'+(p.faixa?(': '+p.faixa.nome+' ('+rvPctFaixa(p.faixa.pct)+')'):' — ainda não atingi a primeira'));
-    h+=lin('Entrou no caixa no mês',fmt(p.recebido),'é sobre este valor que o percentual é pago');
+    h+=_exConta(p);
+    if(!(p.faixa&&p.recebido>0)){
+      h+=lin('Vendi no mês',fmt(p.base),'é o que define a minha faixa'+(p.faixa?(': '+p.faixa.nome+' ('+rvPctFaixa(p.faixa.pct)+')'):' — ainda não atingi a primeira'));
+      h+=lin('Entrou no caixa no mês',fmt(p.recebido),'é sobre este valor que o percentual é pago');
+    }
   }else{
     h+=lin('Entrou no mês',fmt(p.recebido),'o relatório de vendas realizadas deste mês ainda não foi lançado — por enquanto a faixa é medida pelo que entrou');
+    h+=lin('Premiação prevista',fmt(p.valor),p.faixa?(rvPctFaixa(p.faixa.pct)+' × '+fmt(p.recebido)):'ainda sem faixa de premiação','var(--teal)');
   }
-  h+=lin('Premiação prevista',fmt(p.valor),p.faixa?(rvPctFaixa(p.faixa.pct)+' × '+fmt(p.recebido)+' · sujeita às regras de pós-venda e carteira'):'ainda sem faixa de premiação','var(--teal)');
-  h+=lin('Falta entrar das suas vendas',fmt(ar.total),ar.lista.length?(ar.lista.length+' venda'+(ar.lista.length===1?'':'s')+' — não se perde: vira premiação no mês em que o cliente pagar'):'tudo o que você vendeu já entrou','var(--orange)');
-  if(p.temVendido){ h+=_exConta(p); h+=_exEscada(p.base); }
+  h+=lin('Falta entrar das suas vendas',fmt(ar.total),ar.lista.length?(ar.lista.length+' venda'+(ar.lista.length===1?'':'s')+' — vira prêmio no mês em que o cliente pagar'):'tudo o que você vendeu já entrou','var(--orange)');
   if(ar.lista.length){
-    h+='<div style="font-size:12px;color:var(--muted);margin:16px 0 6px">O.S. com dinheiro a entrar (acompanhe com o cliente):</div><div class="tbl-wrap"><table><thead><tr><th>O.S.</th><th>Cliente</th><th>Venda</th><th>Já entrou</th><th>Falta</th></tr></thead><tbody>'+
-      ar.lista.slice(0,40).map(function(x){return '<tr><td><code>'+_vgEsc(x.os)+'</code> <span class="badge b-gray" style="font-size:10px">'+_rvMesCurto(x.mes)+'</span></td><td>'+_vgEsc(x.cliente)+'</td><td>'+fmt(x.vendido)+'</td><td>'+fmt(x.recebido)+'</td><td style="font-weight:700;color:var(--orange)">'+fmt(x.falta)+'</td></tr>';}).join('')+'</tbody></table></div>';
+    h+='<div class="ex-bloco"><details class="ex-det"><summary class="ex-tit">Ver as O.S. com dinheiro a entrar ('+ar.lista.length+')</summary><div class="tbl-wrap"><table><thead><tr><th>O.S.</th><th>Cliente</th><th>Venda</th><th>Já entrou</th><th>Falta</th></tr></thead><tbody>'+
+      ar.lista.slice(0,40).map(function(x){return '<tr><td><code>'+_vgEsc(x.os)+'</code> <span class="badge b-gray" style="font-size:10px">'+_rvMesCurto(x.mes)+'</span></td><td>'+_vgEsc(x.cliente)+'</td><td>'+fmt(x.vendido)+'</td><td>'+fmt(x.recebido)+'</td><td style="font-weight:700;color:var(--orange)">'+fmt(x.falta)+'</td></tr>';}).join('')+'</tbody></table></div></details></div>';
   }
+  if(p.temVendido)h+=_exEscada(p.base);
+  h+=_exRegra();
   el.innerHTML=h;
 }
 // ---- gestao: o que falta entrar, por vendedor e por O.S. ----
@@ -7647,7 +7727,9 @@ function populateSelects(){
   // Datalist de O.S. para pós-venda do vendedor
   if(me.role==='vendedor'){
     const myVendas=S.vendas.filter(v=>normStr(v.vendedor)===normStr(me.name));
-    const osOpts=myVendas.map(v=>('<option value="'+(esc(v.os))+'">'+(esc(v.os))+' - '+(esc(v.cliente))+'</option>')).join('');
+    var _jaOS={};myVendas.forEach(function(v){_jaOS[osBase(v.os)]=1;});
+    const osOpts=myVendas.map(v=>('<option value="'+(esc(v.os))+'">'+(esc(v.os))+' - '+(esc(v.cliente))+'</option>')).join('')+
+      rvPVCarregadas(me.name,_jaOS).map(function(v){return '<option value="'+esc(v.os)+'">'+esc(v.os)+' - '+esc(v.cliente)+' ('+_rvMesCurto(v._de)+')</option>';}).join('');
     const vpvOSList=document.getElementById('vpvOSList');
     if(vpvOSList)vpvOSList.innerHTML=osOpts;
   }
@@ -7952,6 +8034,18 @@ function renderMeuMes(){
     h+='<div class="av-nota" style="color:'+RV_COR_OK+'">Você já está na faixa mais alta: '+_vgEsc(atual.nome)+' ('+rvPctFaixa(atual.pct)+').</div>';
   }
   if(soc)h+='<div class="av-nota">Sócio entra no ranking, mas não recebe premiação.</div>';
+  h+='</div>';
+
+  /* 1b. v82: minha posicao na equipe (so a posicao — cofre: nenhum numero de colega) */
+  var _rk=S.rank||null;
+  h+='<div class="av-card"><div class="av-tit">Minha posição na equipe</div>';
+  if(_rk&&_rk.pos){
+    var _rkT=Number(_rk.total||_rk.de||_rk.n||0);
+    h+='<div class="vm-rank-l"><span class="vm-rank-n">'+(_rk.pos===1?'<i class=ic-ouro></i> ':(_rk.pos===2?'<i class=ic-prata></i> ':(_rk.pos===3?'<i class=ic-bronze></i> ':'')))+Number(_rk.pos)+'º</span>'+
+       '<span class="vm-rank-s">'+(_rk.pos===1?'Você lidera a equipe neste mês.':('lugar'+(_rkT>1?(' de '+_rkT+' vendedores'):' na equipe')+' neste mês.'))+'</span></div>';
+  }else{
+    h+='<div class="av-nota av-mudo">Sem venda neste mês ainda. A primeira venda já coloca você no ranking.</div>';
+  }
   h+='</div>';
 
   /* 2. os numeros dele, em ficha */
@@ -9491,7 +9585,7 @@ function vmMais(){var c=document.getElementById('vmCorpo');if(c)c.classList.togg
 function rvDobraAbrir(id){var c=document.getElementById(id);if(c){c.classList.add('aberta');var b=c.querySelector('.rv-dobra-bt');if(b)b.textContent='Fechar';}}
 function rvDobra(c){if(!c)return;var ab=c.classList.toggle('aberta');var b=c.querySelector('.rv-dobra-bt');if(b)b.textContent=ab?'Fechar':(c.getAttribute('data-abrir')||'Abrir');}
 (function(){
-  var rot={vorcImportCard:'Importar PDF',vpFormCard:'+ Solicitar',vpvFormCard:'+ Registrar',vbnFormCard:'+ Lançar',epAntesCard:'Ver',orcAbCard:'Ver lista',orcConvCard:'Ver lista',indImportCard:'Importar PDF'};
+  var rot={vdEuCard:'Ver',vvVendasCard:'Ver lista',voOrcCard:'Ver lista',vvCliCard:'Ver',vorcImportCard:'Importar PDF',vpFormCard:'+ Solicitar',vpvFormCard:'+ Registrar',vbnFormCard:'+ Lançar',epAntesCard:'Ver',orcAbCard:'Ver lista',orcConvCard:'Ver lista',indImportCard:'Importar PDF'};
   var cs=document.querySelectorAll('.rv-dobra');
   for(var i=0;i<cs.length;i++){(function(c){
     var hd=c.querySelector('.card-hd');if(!hd||hd.querySelector('.rv-dobra-bt'))return;
