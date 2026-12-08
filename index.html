@@ -807,6 +807,20 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
 .card-title,.av-tit{position:relative;padding-left:12px}
 .card-title::before,.av-tit::before{content:'';position:absolute;left:0;top:.2em;bottom:.2em;width:4px;border-radius:4px;background:#1FA6A6}
 </style>
+<style>
+/* ===== v85: cor so onde diz algo — verde = em dia, laranja = atencao, vermelho = problema ===== */
+.metric.rv-tom-ok{border-left:4px solid #17795E}
+.metric.rv-tom-at{border-left:4px solid #A04F00}
+.metric.rv-tom-ruim{border-left:4px solid #B4271F}
+.metric .metric-val.rv-tom-ok{color:#17795E!important}
+.metric .metric-val.rv-tom-at{color:#A04F00!important}
+.metric .metric-val.rv-tom-ruim{color:#B4271F!important}
+.ent-ficha.rv-tom-ok{border-left:4px solid #17795E}
+.ent-ficha.rv-tom-ok .ent-ficha-v{color:#17795E}
+.ent-ficha.rv-tom-at{border-left:4px solid #A04F00}
+.ent-ficha.rv-tom-at .ent-ficha-v{color:#A04F00}
+.metric-val{font-weight:700}
+</style>
 </head>
 <body onload="rvPintarLogos()">
 
@@ -918,7 +932,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
   </div>
 
   <!-- TABS VENDEDOR -->
-  <div class="rv-selo">PAINEL v84</div>
+  <div class="rv-selo">PAINEL v85</div>
   <div class="tabs-wrap">
   <div class="tabs hidden" id="vendTabs">
     <button class="tab-btn active" onclick="tab(this,'vt-meumes')"><i class=ic-grafico></i> Meu Mês</button>
@@ -9642,6 +9656,41 @@ document.addEventListener('click',function(ev){var t=ev.target;while(t&&t!==docu
   window.rvReaplicarAbertos=reaplicar;
   if(typeof MutationObserver!=='undefined'&&document.body)new MutationObserver(reaplicar).observe(document.body,{childList:true,subtree:true});
 })();
+
+
+// ===== v85: cor com significado nos numeros-chave =====
+// problema: vermelho se tiver algum, verde se zerado | atencao: laranja se tiver, verde se zerado | bom: verde se tiver
+var RV_TONS={
+  ruim:['vd-ret-atras','vd-parados','pv-follow','vpv-pendente','m-pvpend','d-pedsolic','vd-pvaberto'],
+  at:['vd-ret-sem','vd-semtel','vpv-parcial','ep-count','d-pedpend','r-pedpend','d-rtpend','r-rtpend','bn-saldo','vbn-saldo','r-bnpagar'],
+  bom:['vpv-completo','pv-foto','vd-convcount','d-rtpago','d-pedpago','r-rtpago','bn-pago','vbn-pago','f-valor-conv','vv-faixa']
+};
+function _rvNumTxt(t){var s=String(t||'').replace(/[^0-9,]/g,'').replace(',','.');var n=parseFloat(s);return isFinite(n)?n:0;}
+function _rvTom(el,tom){
+  var box=el.parentNode&&el.parentNode.classList&&el.parentNode.classList.contains('metric')?el.parentNode:null;
+  ['rv-tom-ok','rv-tom-at','rv-tom-ruim'].forEach(function(c){var on=(c==='rv-tom-'+tom);if(el.classList.contains(c)!==on)el.classList.toggle(c,on);if(box&&box.classList.contains(c)!==on)box.classList.toggle(c,on);});
+}
+function rvTons(){
+  try{
+    Object.keys(RV_TONS).forEach(function(tipo){
+      RV_TONS[tipo].forEach(function(id){
+        var el=document.getElementById(id);if(!el)return;
+        var tx=String(el.textContent||'').trim(),tem;
+        if(id==='vv-faixa')tem=!!tx&&!/^(—|-|sem)/i.test(tx);else tem=_rvNumTxt(tx)>0;
+        var tom=tipo==='bom'?(tem?'ok':''):(tem?(tipo==='ruim'?'ruim':'at'):'ok');
+        if(!tx||tx==='—')tom='';
+        _rvTom(el,tom);
+      });
+    });
+    var fs=document.querySelectorAll('#vmCorpo .ent-ficha');
+    for(var i=0;i<fs.length;i++){
+      var l=(fs[i].querySelector('.ent-ficha-l')||{}).textContent||'',v=(fs[i].querySelector('.ent-ficha-v')||{}).textContent||'';
+      var t=/premia/i.test(l)?(_rvNumTxt(v)>0?'ok':''):'';
+      ['rv-tom-ok','rv-tom-at'].forEach(function(c){var on=(c==='rv-tom-'+t);if(fs[i].classList.contains(c)!==on)fs[i].classList.toggle(c,on);});
+    }
+  }catch(e){console.error('[rvTons]',e);}
+}
+(function(){var _t=null;if(typeof MutationObserver!=='undefined'&&document.body)new MutationObserver(function(){if(_t)return;_t=setTimeout(function(){_t=null;rvTons();},80);}).observe(document.body,{childList:true,subtree:true,characterData:true});})();
 
 // v76: Resumo — numeros repetidos so quando pedir
 function vgMais(){var p=document.getElementById('t-visao');if(p)p.classList.toggle('vg-tudo');}
