@@ -821,6 +821,12 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
 .ent-ficha.rv-tom-at .ent-ficha-v{color:#A04F00}
 .metric-val{font-weight:700}
 </style>
+<style>
+/* v86: quadro que leva para a lista */
+.metric.rv-clic{cursor:pointer;transition:box-shadow .15s}
+.metric.rv-clic:hover{box-shadow:0 2px 10px rgba(20,20,19,.10)}
+.metric.rv-clic .metric-lbl::after{content:' ›';font-weight:700;color:#00635F}
+</style>
 </head>
 <body onload="rvPintarLogos()">
 
@@ -932,7 +938,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
   </div>
 
   <!-- TABS VENDEDOR -->
-  <div class="rv-selo">PAINEL v85</div>
+  <div class="rv-selo">PAINEL v86</div>
   <div class="tabs-wrap">
   <div class="tabs hidden" id="vendTabs">
     <button class="tab-btn active" onclick="tab(this,'vt-meumes')"><i class=ic-grafico></i> Meu Mês</button>
@@ -1744,10 +1750,10 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
         <h3 class="card-title">Minha carteira em dia</h3><span id="vdCartSelo" class="badge b-green">—</span>
       </div>
       <div class="metrics" style="margin-bottom:0">
-        <div class="metric metric-top-red"><div class="metric-lbl">Retornos atrasados</div><div class="metric-val" style="color:var(--danger)" id="vd-ret-atras">0</div></div>
-        <div class="metric metric-top-orange"><div class="metric-lbl">Sem retorno marcado</div><div class="metric-val" style="color:var(--orange)" id="vd-ret-sem">0</div></div>
-        <div class="metric metric-top-red"><div class="metric-lbl">Parados há +30 dias</div><div class="metric-val" style="color:var(--danger)" id="vd-parados">0</div></div>
-        <div class="metric metric-top"><div class="metric-lbl">Sem telefone</div><div class="metric-val" id="vd-semtel">0</div></div>
+        <div class="metric metric-top-red rv-clic" role="button" tabindex="0" onclick="rvIrPendencia('p_atras')" title="Ver estes orçamentos"><div class="metric-lbl">Retornos atrasados</div><div class="metric-val" style="color:var(--danger)" id="vd-ret-atras">0</div></div>
+        <div class="metric metric-top-orange rv-clic" role="button" tabindex="0" onclick="rvIrPendencia('p_sem')" title="Ver estes orçamentos"><div class="metric-lbl">Sem retorno marcado</div><div class="metric-val" style="color:var(--orange)" id="vd-ret-sem">0</div></div>
+        <div class="metric metric-top-red rv-clic" role="button" tabindex="0" onclick="rvIrPendencia('p_parado')" title="Ver estes orçamentos"><div class="metric-lbl">Parados há +30 dias</div><div class="metric-val" style="color:var(--danger)" id="vd-parados">0</div></div>
+        <div class="metric metric-top rv-clic" role="button" tabindex="0" onclick="rvIrPendencia('p_semtel')" title="Ver estes orçamentos"><div class="metric-lbl">Sem telefone</div><div class="metric-val" id="vd-semtel">0</div></div>
       </div>
       <div id="vdCartDica" style="font-size:12px;color:var(--muted);margin-top:10px"></div>
       <div id="vdRegraPremio" style="display:none;margin-top:12px;padding:10px 12px;border-radius:8px;font-size:13px"></div>
@@ -1869,6 +1875,12 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
           <option value="negociacao">Em Negociação</option>
           <option value="convertido">Convertido</option>
           <option value="perdido">Perdido</option>
+          <optgroup label="Pendências">
+            <option value="p_atras">Retorno atrasado</option>
+            <option value="p_sem">Sem retorno marcado</option>
+            <option value="p_parado">Parado há +30 dias</option>
+            <option value="p_semtel">Sem telefone</option>
+          </optgroup>
         </select>
         <select id="voOrdem" class="filter-input" onchange="renderVendOrcs()">
           <option value="data_desc">Data ↓ (recente primeiro)</option>
@@ -3405,7 +3417,7 @@ function rvVendCarteira(){
   if(atras)dica.push(atras+' cliente'+(atras===1?'':'s')+' esperando o retorno que você prometeu');
   if(sem)dica.push(sem+' orçamento'+(sem===1?'':'s')+' sem data de próximo contato');
   if(semTel)dica.push(semTel+' sem telefone — sem telefone você não consegue retomar o cliente');
-  set('vdCartDica',dica.length?('Resolva em "Ligar hoje" ou em Meus Orçamentos: '+dica.join(' · ')+'.'):'Todo orçamento aberto tem retorno marcado. É assim que se fecha venda.');
+  set('vdCartDica',dica.length?('Toque no quadro para ver a lista: '+dica.join(' · ')+'.'):'Todo orçamento aberto tem retorno marcado. É assim que se fecha venda.');
   var lim=rvMaxParados(), box=document.getElementById('vdRegraPremio');
   if(box){
     if(lim===null){box.style.display='none';}
@@ -5333,7 +5345,14 @@ function renderVendOrcs(){
   my=rvFiltroAguard(my,_vaf?_vaf.value:''); // v44
   const ordem=(document.getElementById('voOrdem')||{}).value||'data_desc';
   my=my.slice().sort((a,b)=>ordem==='data_asc'?dataMs(a.data)-dataMs(b.data):dataMs(b.data)-dataMs(a.data));
-  if(fStatus)my=my.filter(o=>o.status===fStatus);
+  if(fStatus&&fStatus.indexOf('p_')===0){ // v86: pendencias = mesma conta da "Minha carteira em dia"
+    my=my.filter(function(o){if(!rvOrcAberto(o))return false;
+      if(fStatus==='p_atras')return rvRetorno(o).st==='atrasado';
+      if(fStatus==='p_sem')return rvRetorno(o).st==='sem';
+      if(fStatus==='p_parado')return (rvDiasDesde(o.data)||0)>30;
+      if(fStatus==='p_semtel')return !String(o.tel||'').replace(/\D/g,'');
+      return true;});
+  }else if(fStatus)my=my.filter(o=>o.status===fStatus);
   if(fTxt)my=my.filter(o=>{
     const dataBR=fmtDataBR(o.data);
     return (o.cliente||'').toLowerCase().includes(fTxt)||String(o.obs||'').toLowerCase().includes(fTxt)||String(o.tel||'').toLowerCase().includes(fTxt)||String(o.num||'').toLowerCase().includes(fTxt)||String(o.valor||'').includes(fTxt)||dataBR.includes(fTxt)||(o.os||'').toLowerCase().includes(fTxt);
@@ -9692,6 +9711,15 @@ function rvTons(){
 }
 (function(){var _t=null;if(typeof MutationObserver!=='undefined'&&document.body)new MutationObserver(function(){if(_t)return;_t=setTimeout(function(){_t=null;rvTons();},80);}).observe(document.body,{childList:true,subtree:true,characterData:true});})();
 
+// v86: quadro da carteira -> Meus Orcamentos ja filtrado naquela pendencia
+function rvIrPendencia(k){
+  var bt=[].slice.call(document.querySelectorAll('.tab-btn')).filter(function(x){return (x.getAttribute('onclick')||'').indexOf("'vt-orcamentos'")>=0;})[0];
+  if(bt)bt.click();
+  var set=function(id,v){var e=document.getElementById(id);if(e)e.value=v;};
+  set('voFiltroTexto','');set('voFiltroMes','');set('voFiltroAguard','');set('voFiltroStatus',k);
+  rvDobraAbrir('voOrcCard');renderVendOrcs();
+  var c=document.getElementById('voOrcCard');if(c&&c.scrollIntoView)setTimeout(function(){c.scrollIntoView({block:'start',behavior:'smooth'});},60);
+}
 // v76: Resumo — numeros repetidos so quando pedir
 function vgMais(){var p=document.getElementById('t-visao');if(p)p.classList.toggle('vg-tudo');}
 
