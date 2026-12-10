@@ -944,7 +944,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
   </div>
 
   <!-- TABS VENDEDOR -->
-  <div class="rv-selo">PAINEL v92</div>
+  <div class="rv-selo">PAINEL v93</div>
   <div class="tabs-wrap">
   <div class="tabs hidden" id="vendTabs">
     <button class="tab-btn active" onclick="tab(this,'vt-meumes')"><i class=ic-grafico></i> Meu Mês</button>
@@ -1163,6 +1163,14 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
       </div>
       <div class="vg-sub" id="vgFornSub" style="margin-bottom:12px">—</div>
       <div id="vgForn"></div>
+    </div>
+
+    <div class="vg-card" id="vgProfCard" style="margin-bottom:18px">
+      <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+        <h3 class="vg-card-tit">Canal de profissionais</h3><span class="vg-tag">RELACIONAMENTO</span>
+      </div>
+      <div class="vg-sub" id="vgProfSub" style="margin-bottom:12px">—</div>
+      <div id="vgProf"></div>
     </div>
 
     <div class="vg-card" id="vgParadosCard" style="margin-bottom:18px">
@@ -7588,6 +7596,7 @@ function renderVisao(){
   try{rvRenderVr(meses,periodo);}catch(e){console.error('rvRenderVr',e);}
   try{rvRenderSemDono();}catch(e){console.error('rvRenderSemDono',e);}
   try{rvRenderForn();}catch(e){console.error('rvRenderForn',e);}
+  try{rvRenderVgProf();}catch(e){console.error('rvRenderVgProf',e);}
   // ---------- v42: CARTEIRA PARADA POR VENDEDOR (+30 dias sem resposta) ----------
   var _par={};
   (S.orcamentos||[]).forEach(function(o){
@@ -7704,9 +7713,9 @@ function rvRenderPrazoForn(){
 // ===== v92: CANAL DE PROFISSIONAIS (quanto da venda vem de arquiteto/designer/etc.) =====
 function _cpInd(m){return (m===currentMonth?(S.indicacoes||[]):(_vgDados(m).indicacoes||[])).filter(function(i){return i&&i.prof;});}
 function _cpVendidoLoja(m){return rvTemVendido(m)?rvVendidoMes(m):rvRecebidoMes(m);}
-function rvRenderCanalProf(){
-  var box=document.getElementById('cpBox');if(!box)return;
-  var iA=MONTHS.indexOf(currentMonth);if(iA<0){box.innerHTML='';return;}
+// v93: o mesmo calculo serve a aba RT e o painel da gestao
+function _cpCalc(){
+  var iA=MONTHS.indexOf(currentMonth);if(iA<0)return null;
   var primeiro={},ultimo={},totalP={},porMes={};
   MONTHS.slice(0,iA+1).forEach(function(m,i){
     var x={val:0,profs:{}};
@@ -7719,6 +7728,28 @@ function rvRenderCanalProf(){
   var nAt=Object.keys(ativos).length;
   var nomes={};Object.keys(porMes).forEach(function(m){Object.keys(porMes[m].profs).forEach(function(k){nomes[k]=porMes[m].profs[k];});});
   var esfr=Object.keys(ultimo).filter(function(k){return ultimo[k]<iA-2&&ultimo[k]>=iA-14;}).sort(function(a,b){return totalP[b]-totalP[a];});
+  return {iA:iA,ultimo:ultimo,totalP:totalP,porMes:porMes,at:at,vl:vl,pct:pct,nMes:nMes,novos:novos,nAt:nAt,nomes:nomes,esfr:esfr};
+}
+function vgVerCanalProf(){
+  vgIrPara('t-prof-rt');
+  var b=document.querySelectorAll('#t-prof-rt .sub-tab');if(b&&b[1])b[1].click();
+  var c=document.getElementById('cpCard');if(c&&c.scrollIntoView)c.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function rvRenderVgProf(){
+  var el=document.getElementById('vgProf'),sub=document.getElementById('vgProfSub');if(!el||!sub)return;
+  var c=_cpCalc();if(!c){el.innerHTML='';sub.textContent='—';return;}
+  sub.textContent=(c.pct===null?'Sem vendido do mês ainda':(String(c.pct).replace('.',',')+'% do vendido do mês veio de profissional ('+fmtShort(c.at.val)+')'))+
+    ' · '+c.nMes+' indicaram no mês'+(c.novos?(' ('+c.novos+' pela primeira vez)'):'')+' · '+c.nAt+' ativos nos últimos 3 meses'+
+    (c.esfr.length?(' · '+c.esfr.length+' esfriando — visite ou ligue:'):'.');
+  el.innerHTML=c.esfr.slice(0,5).map(function(k){
+    return '<button type="button" class="vg-acao" onclick="vgVerCanalProf()"><span class="vg-acao-tx" style="white-space:normal"><strong>'+_vgEsc(c.nomes[k])+'</strong><br><span style="font-size:12px;color:#5C5A55">última indicação em '+_vgEsc(MLAB[MONTHS[c.ultimo[k]]]||MONTHS[c.ultimo[k]])+'</span></span>'+
+      '<span class="vg-acao-n" style="min-width:auto;padding:0 10px;white-space:nowrap">'+fmtShort(c.totalP[k])+'</span></button>';
+  }).join('')+'<button type="button" class="btn btn-sm btn-ghost" style="margin-top:10px" onclick="vgVerCanalProf()">Ver o canal completo</button>';
+}
+function rvRenderCanalProf(){
+  var box=document.getElementById('cpBox');if(!box)return;
+  var c=_cpCalc();if(!c){box.innerHTML='';return;}
+  var iA=c.iA,ultimo=c.ultimo,totalP=c.totalP,porMes=c.porMes,at=c.at,vl=c.vl,pct=c.pct,nMes=c.nMes,novos=c.novos,nAt=c.nAt,nomes=c.nomes,esfr=c.esfr;
   var h='<div class="metrics c4" style="margin-bottom:12px">'+
     '<div class="metric metric-top"><div class="metric-lbl">Do vendido no mês, veio de profissional</div><div class="metric-val">'+(pct===null?'—':String(pct).replace('.',',')+'%')+'</div><div style="font-size:11px;color:var(--muted)">'+fmtShort(at.val)+' de '+fmtShort(vl)+'</div></div>'+
     '<div class="metric metric-top"><div class="metric-lbl">Profissionais que indicaram no mês</div><div class="metric-val">'+nMes+'</div><div style="font-size:11px;color:var(--muted)">'+novos+' indicaram pela primeira vez</div></div>'+
