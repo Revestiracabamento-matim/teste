@@ -900,6 +900,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
     <div class="header-right">
       <span>Olá, <strong id="hUser"></strong></span>
       <span id="hRole" class="badge b-blue"></span>
+      <button id="rvModoBt" class="btn-ghost" style="display:none;padding:6px 10px;font-size:12px;font-weight:600" onclick="rvTrocarModo()"></button>
       <button class="btn-ghost" style="padding:6px 12px;font-size:12px;margin-right:4px" onclick="recarregarDaNuvem(this)" title="Atualizar dados (busca da nuvem)"><i class=ic-atualizar></i></button>
       <span class="rv-ver rv-ver-top"></span><button class="btn-out" onclick="logout()">Sair</button>
     </div>
@@ -938,7 +939,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
   </div>
 
   <!-- TABS VENDEDOR -->
-  <div class="rv-selo">PAINEL v87</div>
+  <div class="rv-selo">PAINEL v88</div>
   <div class="tabs-wrap">
   <div class="tabs hidden" id="vendTabs">
     <button class="tab-btn active" onclick="tab(this,'vt-meumes')"><i class=ic-grafico></i> Meu Mês</button>
@@ -1299,7 +1300,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
       </div>
       <div class="form-row">
         <div class="field"><label>Senha provisória</label><div class="pass-wrap"><input id="vSenha" type="password" placeholder="ela troca no 1º acesso"><button type="button" class="pass-eye" onclick="rvOlho(this)" aria-label="Mostrar senha"><i class=ic-olho></i></button></div></div>
-        <div class="field"><label>Papel</label><select id="vPapel"><option value="vendedor">Vendedor</option><option value="entrega">Entrega</option><option value="admin">Admin</option></select></div>
+        <div class="field"><label>Papel</label><select id="vPapel"><option value="vendedor">Vendedor</option><option value="gerente">Líder / gerente de vendas</option><option value="entrega">Entrega</option><option value="admin">Admin</option></select></div>
       </div>
       <div class="form-row">
         <div class="field"><label>Nome nas vendas (ERP) <span style="color:var(--muted);font-weight:400;font-size:11px">— como aparece no ranking; separe por vírgula se houver mais de uma grafia</span></label><input id="vNomeVendas" type="text" placeholder="Ex: Gustavo Silva, GUSTAVO"></div>
@@ -2311,7 +2312,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
     <input id="vendDataId" type="hidden">
     <div class="field"><label>Usuário (login)</label><input id="vendDataUser" type="text" readonly style="background:var(--bg)"></div>
     <div class="field"><label>Nome (exibição)</label><input id="vendDataNome" type="text"></div>
-    <div class="field"><label>Papel</label><select id="vendDataPapel"><option value="vendedor">Vendedor</option><option value="entrega">Entrega</option><option value="admin">Admin</option></select></div>
+    <div class="field"><label>Papel</label><select id="vendDataPapel"><option value="vendedor">Vendedor</option><option value="gerente">Líder / gerente de vendas</option><option value="entrega">Entrega</option><option value="admin">Admin</option></select></div>
     <div class="field"><label>Nome nas vendas (ERP) <span style="color:var(--muted);font-weight:400;font-size:11px">— grafias do ranking, separadas por vírgula</span></label><input id="vendDataNomeVendas" type="text" placeholder="Ex: Gustavo Silva, GUSTAVO"></div>
     <div style="display:flex;gap:10px;margin-top:20px">
       <button class="btn btn-teal" onclick="saveVendData()"><i class=ic-salvar></i> Salvar</button>
@@ -2711,6 +2712,7 @@ function entrarNoApp(){
   document.getElementById('app').classList.remove('hidden');
   document.getElementById('hUser').textContent=me.name;
   document.getElementById('hRole').textContent=rvSelosPapel();
+  var _mb=document.getElementById('rvModoBt');if(_mb){var _g=!!(me&&me.role==='gerente');_mb.style.display=_g?'':'none';_mb.textContent=window._rvModoVend?'Ver equipe':'Minhas vendas';}
   const ms=document.getElementById('monthSelect');
   ms.innerHTML=MONTHS.map(function(m){return '<option value="'+m+'">'+MLAB[m]+'</option>';}).join('');
   ms.value=currentMonth;
@@ -2725,6 +2727,7 @@ function entrarNoApp(){
     document.querySelectorAll('.tab-pane').forEach(function(p){p.classList.remove('active');});
     document.getElementById('t-resumo').classList.add('active');
     document.querySelectorAll('#adminTabs .tab-btn').forEach(function(b,i){b.classList.toggle('active',i===0);});
+    var _rvN0=document.getElementById('rvNav');if(_rvN0)_rvN0.style.display='';
     // v32: o menu novo manda — monta DEPOIS do reset e abre a Visao geral
     try{ rvMontarMenu(); }catch(e){ console.error('rvMontarMenu:',e); }
   }else{
@@ -2763,6 +2766,7 @@ function rvFadeVendTabs(){RV_FADES.forEach(function(p){rvFadeUm(p[0],p[1]);});}
   window.addEventListener('resize',rvFadeVendTabs);
 })();
 function logout(){
+  window._rvModoVend=false;
   // v40: com gravacao pendente, nao sai (senao perde o que ainda esta indo para a nuvem)
   if(_filaAtiva||_fila.length){alert('Ainda estou salvando na nuvem. Espere a faixa verde "Tudo salvo" e clique em Sair de novo.');return;}
   if(_filaRetry.length&&!confirm('Há registros que NÃO foram salvos na nuvem (faixa vermelha). Se sair agora, eles se perdem. Sair mesmo assim?'))return;
@@ -5015,7 +5019,7 @@ function addVendedor(){if(!rvPode('usuarios')){rvBloqueado('criar ou mexer em us
     function(err){console.error('[addUser]',err);alert('Falha de conexão ao cadastrar.');}
   );
 }
-function renderVendedores(){document.getElementById('tbVends').innerHTML=G.vendedores.length?G.vendedores.map(v=>{const u=v.usuario||v.user||'';const papel=v.papel||'vendedor';const tv=rvBaseFaixa(currentMonth,v.nome);const badge=papel==='admin'?'<span class="badge b-orange">admin</span>':((papel==='entrega'||papel==='motorista')?'<span class="badge" style="background:#04AFB2;color:#fff">entrega</span>':'<span class="badge b-blue">vendedor</span>');return ('<tr><td><strong>'+(esc(v.nome))+'</strong> '+(badge)+'</td><td><code>'+(esc(u))+'</code></td><td>'+(fmt(tv))+'</td><td>'+(getFaixa(tv))+'</td><td><button class="btn btn-sm btn-ghost" onclick="openVendDataModal(&quot;'+(u.replace(/"/g,'&quot;'))+'&quot;)">Editar</button> <button class="btn btn-sm btn-ghost" onclick="openVendEditModal(&quot;'+(u.replace(/"/g,'&quot;'))+'&quot;)">Resetar senha</button> <button class="btn btn-sm btn-danger" onclick="delVend(&quot;'+(u.replace(/"/g,'&quot;'))+'&quot;)">Remover</button></td></tr>');}).join(''):'<tr><td class="empty-row" colspan="5">Nenhum</td></tr>';}
+function renderVendedores(){document.getElementById('tbVends').innerHTML=G.vendedores.length?G.vendedores.map(v=>{const u=v.usuario||v.user||'';const papel=v.papel||'vendedor';const tv=rvBaseFaixa(currentMonth,v.nome);const badge=papel==='admin'?'<span class="badge b-orange">admin</span>':papel==='gerente'?'<span class="badge b-green">líder</span>':((papel==='entrega'||papel==='motorista')?'<span class="badge" style="background:#04AFB2;color:#fff">entrega</span>':'<span class="badge b-blue">vendedor</span>');return ('<tr><td><strong>'+(esc(v.nome))+'</strong> '+(badge)+'</td><td><code>'+(esc(u))+'</code></td><td>'+(fmt(tv))+'</td><td>'+(getFaixa(tv))+'</td><td><button class="btn btn-sm btn-ghost" onclick="openVendDataModal(&quot;'+(u.replace(/"/g,'&quot;'))+'&quot;)">Editar</button> <button class="btn btn-sm btn-ghost" onclick="openVendEditModal(&quot;'+(u.replace(/"/g,'&quot;'))+'&quot;)">Resetar senha</button> <button class="btn btn-sm btn-danger" onclick="delVend(&quot;'+(u.replace(/"/g,'&quot;'))+'&quot;)">Remover</button></td></tr>');}).join(''):'<tr><td class="empty-row" colspan="5">Nenhum</td></tr>';}
 function delVend(usuario){if(!rvPode('usuarios')){rvBloqueado('remover usuario');return;}if(!confirm('Remover o acesso de "'+usuario+'"? A pessoa não conseguirá mais logar.'))return;chamarPorta({action:'removeUser',token:_token,usuario:usuario},function(res){if(!res||!res.ok){alert('Erro ao remover: '+((res&&res.erro)||''));return;}recarregarDaNuvem();},function(err){console.error('[removeUser]',err);alert('Falha de conexão.');});}
 
 // ===== FORNECEDORES (GLOBAL) =====
@@ -6092,10 +6096,13 @@ var _rvSecAtual='visao';
 // regra de premiação, usuário ou importação do faturamento.
 var RV_TELAS_GERENTE=['t-avista','t-visao','t-dash','t-resumo','t-clientes','t-vendas-geral','t-funil-leads','t-entregas-pend','t-pedidos','t-fornecedores','t-bonificacoes','t-export'];
 var RV_PERM={
-  admin:  {gestao:true, config:true, usuarios:true, importar:true, rt:true, pagarFornecedor:true, editarBonificacao:true, apagarEmMassa:true, editarFornecedor:true},
-  gerente:{gestao:true, config:false,usuarios:false,importar:false,rt:false,pagarFornecedor:false,editarBonificacao:false,apagarEmMassa:false,editarFornecedor:false}
+  admin:  {gestao:true, aprovar:true, config:true, usuarios:true, importar:true, rt:true, pagarFornecedor:true, editarBonificacao:true, apagarEmMassa:true, editarFornecedor:true},
+  gerente:{gestao:true, aprovar:false, config:false,usuarios:false,importar:false,rt:false,pagarFornecedor:false,editarBonificacao:false,apagarEmMassa:false,editarFornecedor:false}
 };
-function rvPapel(){return (me&&me.role)||'vendedor';}
+function rvPapel(){var p=(me&&me.role)||'vendedor';if(p==='gerente'&&window._rvModoVend)return 'vendedor';return p;}
+// v88: a lider (papel gerente) vende e lidera — o botao no topo troca entre a equipe e o painel de vendedora dela
+window._rvModoVend=false;
+function rvTrocarModo(){window._rvModoVend=!window._rvModoVend;window.scrollTo(0,0);entrarNoApp();}
 function rvEhGestao(){var p=rvPapel();return p==='admin'||p==='gerente';}
 function rvEhAdmin(){return rvPapel()==='admin';}
 function rvPode(acao){var P=RV_PERM[rvPapel()];return !!(P&&P[acao]);}
@@ -6107,6 +6114,7 @@ function rvVeTela(id){
 }
 function rvSelosPapel(){
   var p=rvPapel();
+  if(me&&me.role==='gerente')return 'LÍDER';
   return p==='admin'?'ADMIN':(p==='gerente'?'GERENTE':'VENDEDOR');
 }
 // filtra o menu lateral pelo papel; secao que ficou sem tela some
@@ -6121,7 +6129,7 @@ function rvSecoesDoPapel(){
 }
 // aviso curto na tela quando o gerente esbarra no limite
 function rvBloqueado(oque){
-  alert('Isso é da gestão da sócia: '+oque+'.\n\nO seu acesso de gerente vê e cobra a equipe, mas não mexe em pagamento, regra de premiação, usuário nem importação.');
+  alert('Isso é da gestão da sócia: '+oque+'.\n\nO seu acesso de líder vê e cobra a equipe, mas não aprova desconto nem mexe em pagamento, regra de premiação, usuário ou importação.');
 }
 
 
@@ -7623,7 +7631,7 @@ function rvRenderAprov(){
     else if(a.respEm&&(rvHorasDesde(a.respEm)||0)<=24*7&&a.em)resp.push((new Date(a.respEm)-new Date(a.em))/3600000);});
   pend.sort(function(x,y){return new Date(x.a.em)-new Date(y.a.em);});
   var med=resp.length?resp.reduce(function(s,h){return s+h;},0)/resp.length:null;
-  document.getElementById('vgAprovSub').textContent=(pend.length?(pend.length+' pedido'+(pend.length===1?'':'s')+' esperando você — o cliente está esperando junto.'):'Nenhum pedido esperando você.')+
+  document.getElementById('vgAprovSub').textContent=(pend.length?(pend.length+' pedido'+(pend.length===1?'':'s')+(rvPode('aprovar')?' esperando você — o cliente está esperando junto.':' esperando a resposta da sócia — cobre a resposta se passar de 4h.')):(rvPode('aprovar')?'Nenhum pedido esperando você.':'Nenhum pedido esperando resposta.'))+
     (med!==null?(' Tempo médio de resposta nos últimos 7 dias: '+(med<1?'menos de 1h':(med<24?Math.round(med)+'h':Math.round(med/24)+' dia(s)'))+'.'):'');
   el.innerHTML=pend.map(function(x){
     var h=rvHorasDesde(x.a.em)||0, cor=h>=24?'#B4271F':(h>=4?'#A04F00':'#5C5A55');
@@ -7631,10 +7639,11 @@ function rvRenderAprov(){
       '<div style="min-width:0"><div style="font-weight:600;font-size:14px">'+_vgEsc(x.o.cliente)+' <span style="font-weight:400;color:#5C5A55;font-size:12px">· '+_vgEsc(x.o.vendedor)+' · orçamento '+fmtShort(x.o.valor)+'</span></div>'+
       '<div style="font-size:12px;color:#5C5A55;line-height:1.4">'+_vgEsc(rvAprovResumo(x.a))+'</div>'+
       '<div style="font-size:11px;font-weight:600;color:'+cor+'">pedido '+rvTempoTxt(x.a.em)+'</div></div>'+
-      '<button type="button" class="btn btn-sm btn-teal" style="flex:0 0 auto" onclick="abrirAprov('+Number(x.o.id)+')">Responder</button></div>';
+      (rvPode('aprovar')?'<button type="button" class="btn btn-sm btn-teal" style="flex:0 0 auto" onclick="abrirAprov('+Number(x.o.id)+')">Responder</button>':'<span class="badge b-gray" style="flex:0 0 auto">a sócia responde</span>')+'</div>';
   }).join('');
 }
 function abrirAprov(id){
+  if(!rvPode('aprovar')){rvBloqueado('a resposta aos pedidos de desconto e condição');return;}
   var o=S.orcamentos.find(function(x){return Number(x.id)===Number(id);});if(!o)return;
   var a=rvAprov(o)||{};
   document.getElementById('apId').value=id;
@@ -7645,6 +7654,7 @@ function abrirAprov(id){
 }
 function fecharAprov(){document.getElementById('aprovModal').classList.add('hidden');}
 function responderAprov(st){
+  if(!rvPode('aprovar')){rvBloqueado('a resposta aos pedidos de desconto e condição');return;}
   var id=Number(document.getElementById('apId').value);
   var o=S.orcamentos.find(function(x){return Number(x.id)===id;});if(!o)return;
   var r=String(document.getElementById('apResp').value||'').trim().slice(0,140);
@@ -7658,7 +7668,7 @@ function responderAprov(st){
 function rvRenderEquipe(){
   var el=document.getElementById('vgEquipe');if(!el)return;
   var mapa={}, add=function(n){var k=normStr(n);if(!k)return null;if(!mapa[k])mapa[k]={nome:n,atr:0,sem:0,par:0,cart:0,coorte:0,conv:0,vend:0};return mapa[k];};
-  (G.vendedores||[]).forEach(function(v){if(v&&v.papel==='vendedor')add(v.nome);});
+  (G.vendedores||[]).forEach(function(v){if(v&&(v.papel==='vendedor'||v.papel==='gerente'))add(v.nome);});
   (S.orcamentos||[]).forEach(function(o){
     var m=null;
     if(rvOrcAberto(o)){m=add(o.vendedor);if(!m)return;var r=rvRetorno(o);if(r.st==='atrasado')m.atr++;else if(r.st==='sem')m.sem++;if((rvDiasDesde(o.data)||0)>30)m.par++;m.cart+=_vgNum(o.valor);}
@@ -7776,7 +7786,7 @@ function populateSelects(){
   const pvVendF=document.getElementById('pvVendFilter');if(pvVendF){const cur=pvVendF.value;pvVendF.innerHTML='<option value="">Todos os vendedores</option>'+vendOpts;pvVendF.value=cur;}
   const orcVendF=document.getElementById('orcVendFilter');if(orcVendF){const cur=orcVendF.value;orcVendF.innerHTML='<option value="">Todos os vendedores</option>'+vendOpts;orcVendF.value=cur;}
   // Datalist de O.S. para pós-venda do vendedor
-  if(me.role==='vendedor'){
+  if(rvPapel()==='vendedor'){
     const myVendas=S.vendas.filter(v=>normStr(v.vendedor)===normStr(me.name));
     var _jaOS={};myVendas.forEach(function(v){_jaOS[osBase(v.os)]=1;});
     const osOpts=myVendas.map(v=>('<option value="'+(esc(v.os))+'">'+(esc(v.os))+' - '+(esc(v.cliente))+'</option>')).join('')+
@@ -8060,6 +8070,12 @@ function _vmHoje(){
   r.atrasado.sort(function(a,b){return _vgNum(b.valor)-_vgNum(a.valor);});
   return r;
 }
+// v88: posicao calculada aqui quando o usuario enxerga a equipe toda (lider)
+function _rvRankLocal(m,nome){
+  try{var pv=rvPorVendedor(m)||{},L=[];Object.keys(pv).forEach(function(n){if(!rvEhSocio(n)&&_vgNum(pv[n].total)>0)L.push({n:n,v:_vgNum(pv[n].total)});});
+  L.sort(function(a,b){return b.v-a.v;});for(var i=0;i<L.length;i++){if(normStr(L[i].n)===normStr(nome))return {pos:i+1,total:L.length};}}catch(e){}
+  return null;
+}
 function renderMeuMes(){
   var el=document.getElementById('vmCorpo');
   if(!el||!me||rvEhGestao())return;
@@ -8088,7 +8104,7 @@ function renderMeuMes(){
   h+='</div>';
 
   /* 1b. v82: minha posicao na equipe (so a posicao — cofre: nenhum numero de colega) */
-  var _rk=S.rank||null;
+  var _rk=S.rank||(me&&me.role==='gerente'?_rvRankLocal(m,nome):null);
   h+='<div class="av-card"><div class="av-tit">Minha posição na equipe</div>';
   if(_rk&&_rk.pos){
     var _rkT=Number(_rk.total||_rk.de||_rk.n||0);
