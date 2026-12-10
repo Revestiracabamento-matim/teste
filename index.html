@@ -829,7 +829,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
 </style>
 <style>
 /* v89: acesso da lider */
-.rv-lider [onclick^="limpar"],.rv-lider #tbPedidos .btn-danger,.rv-lider #tbForns button,.rv-lider #tbBonif button,.rv-lider [onclick="exportCSV('pedidos')"]{display:none!important}
+.rv-lider [onclick^="limpar"],.rv-lider #tbPedidos .btn-danger,.rv-lider #tbForns .btn-danger,.rv-lider #tbProfs button,.rv-lider #tbRT button,.rv-lider #tbBonif button,.rv-lider [onclick="exportCSV('pedidos')"]{display:none!important}
 .rv-lider #t-pedidos table tr>*:nth-child(12){display:none}
 </style>
 </head>
@@ -944,7 +944,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
   </div>
 
   <!-- TABS VENDEDOR -->
-  <div class="rv-selo">PAINEL v89</div>
+  <div class="rv-selo">PAINEL v90</div>
   <div class="tabs-wrap">
   <div class="tabs hidden" id="vendTabs">
     <button class="tab-btn active" onclick="tab(this,'vt-meumes')"><i class=ic-grafico></i> Meu Mês</button>
@@ -4807,7 +4807,7 @@ function importCSV(){if(!rvPode('importar')){rvBloqueado('importar o faturamento
   const msg=document.getElementById('importMsg');
   if(!file){msg.innerHTML='<div class="alert alert-err"><i class=ic-nao></i> Selecione arquivo</div>';return;}
   if(/\.pdf$/i.test(file.name)){rvImportarComissaoPdfs(Array.prototype.slice.call(document.getElementById('csvFile').files),msg);return;} // v46/v47: PDF(s) do sistema, sem conversor
-  const espelhar=rvEhAdmin()&&(document.getElementById('modoEspelhar')||{}).checked;
+  const espelhar=rvPode('importar')&&(document.getElementById('modoEspelhar')||{}).checked;
   if(espelhar){if(!confirm('MODO ESPELHAR ERP ativado.\n\nIsso vai APAGAR todas as vendas atuais do mês '+currentMonth.replace('_',' ')+' e substituir pelo conteúdo do arquivo.\n\nVendas excluídas no ERP serão removidas aqui também. Confirma?'))return;S.vendas=[];}
   const reader=new FileReader();
   reader.onload=function(e){
@@ -5100,7 +5100,7 @@ function renderFornDetail(){
   html+='</tbody></table></div>';
   box.innerHTML=html;
 }
-function delForn(nome){if(!rvPode('editarFornecedor')){rvBloqueado('o cadastro de fornecedores');return;}if(!confirm('Remover o fornecedor "'+nome+'"?'))return;G.fornecedores=G.fornecedores.filter(f=>normStr(f.nome)!==normStr(nome));saveGlobal();renderAll();}
+function delForn(nome){if(!rvPode('editarFornecedor')||rvEhLider()){rvBloqueado('o cadastro de fornecedores');return;}if(!confirm('Remover o fornecedor "'+nome+'"?'))return;G.fornecedores=G.fornecedores.filter(f=>normStr(f.nome)!==normStr(nome));saveGlobal();renderAll();}
 
 // ===== PEDIDOS =====
 function addPedido(){const prod=document.getElementById('pProd').value.trim();const qtd=document.getElementById('pQtd').value.trim();const qtdComp=String((document.getElementById('pQtdComp')||{}).value||'').trim();const cli=document.getElementById('pCliente').value.trim();const forn=document.getElementById('pForn').value;const os=document.getElementById('pOS').value.trim().toUpperCase();const solic=document.getElementById('pSolic').value.trim();const valor=parseFloat((document.getElementById('pValor')||{}).value)||0;const prazo=(document.getElementById('pPrazo')||{}).value||'';if(!prod){alert('Informe ao menos o produto');return;}const pTipo=(document.getElementById('pTipo')||{}).value||'venda';S.pedidos.push({id:Date.now(),data:hojeISO(),produto:prod,qtd,qtdComp,cliente:cli,fornecedor:forn,os,solicitante:solic||me.name,status:'Pedido',tipo:pTipo,valor,prazo,ocorrencia:'',dataCar:'',pgtStatus:'Pendente',pgtData:'',pgtForma:''});saveData();renderAll();['pProd','pQtd','pQtdComp','pCliente','pOS','pSolic','pValor','pPrazo'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});document.getElementById('pForn').value='';}
@@ -6110,10 +6110,10 @@ var _rvSecAtual='visao';
 // Regra de ouro: o gerente cuida de gente e de venda; a sócia cuida do dinheiro.
 // Ele enxerga a equipe inteira com números (não é cofre de vendedor), mas não toca no que é pagamento,
 // regra de premiação, usuário ou importação do faturamento.
-var RV_TELAS_GERENTE=['t-avista','t-visao','t-dash','t-resumo','t-clientes','t-vendas-geral','t-funil-leads','t-entregas-pend','t-pedidos','t-fornecedores','t-bonificacoes','t-import','t-export'];
+var RV_TELAS_GERENTE=['t-avista','t-visao','t-dash','t-resumo','t-clientes','t-vendas-geral','t-funil-leads','t-entregas-pend','t-pedidos','t-fornecedores','t-bonificacoes','t-prof-rt','t-import','t-export'];
 var RV_PERM={
   admin:  {gestao:true, aprovar:true, config:true, usuarios:true, importar:true, rt:true, pagarFornecedor:true, editarBonificacao:true, apagarEmMassa:true, editarFornecedor:true},
-  gerente:{gestao:true, aprovar:false, config:false,usuarios:false,importar:true,rt:false,pagarFornecedor:false,editarBonificacao:false,apagarEmMassa:false,editarFornecedor:false}
+  gerente:{gestao:true, aprovar:false, config:false,usuarios:false,importar:true,rt:false,pagarFornecedor:false,editarBonificacao:false,apagarEmMassa:false,editarFornecedor:true}
 };
 function rvPapel(){var p=(me&&me.role)||'vendedor';if(p==='gerente'&&window._rvModoVend)return 'vendedor';return p;}
 // v88: a lider (papel gerente) vende e lidera — o botao no topo troca entre a equipe e o painel de vendedora dela
@@ -6126,9 +6126,8 @@ function rvEhLider(){return rvPapel()==='gerente';}
 function rvAplicarLider(){
   var L=rvEhLider();document.body.classList.toggle('rv-lider',L);
   ['pValor','pmValor'].forEach(function(id){var e=document.getElementById(id);var f=e&&e.closest('.field');if(f)f.style.display=L?'none':'';});
-  var fn=document.getElementById('fornNome');var fc=fn&&fn.closest('.card');if(fc)fc.style.display=L?'none':'';
+  var pn=document.getElementById('prNome');var pc=pn&&pn.closest('.card');if(pc)pc.style.display=L?'none':'';
   var sd=document.getElementById('sdOS');var sc=sd&&sd.closest('.card');if(sc)sc.style.display=L?'none':'';
-  var me2=document.getElementById('modoEspelhar');var ml=me2&&me2.closest('label');if(me2){if(L)me2.checked=false;if(ml)ml.style.display=L?'none':'flex';}
   var ic=document.getElementById('indImportCard'),imp=document.getElementById('t-import'),rt=document.getElementById('srt-rt');
   if(ic&&imp&&rt){if(L){if(ic.parentNode!==imp)imp.appendChild(ic);}else if(ic.parentNode!==rt)rt.insertBefore(ic,rt.firstChild);}
 }
@@ -7543,7 +7542,7 @@ function renderVisao(){
     {n:par,    cor:'#A04F00', ico:_VG_SVG.alerta,   tx:'Entregas com pendência aberta', aba:'t-entregas-pend'},
     {n:rvEntregasSemProva().length, cor:'#B4271F', ico:_VG_SVG.camera, tx:'Entregas sem prova completa', aba:'t-entregas-gestao', cmd:'rvAbrirProva()', k:'prova'},
     {n:(S.pedidos||[]).filter(function(p){return p&&p.status==='Solicitado';}).length, cor:'#A04F00', ico:_VG_SVG.cartao, tx:'Pedidos de cliente ainda não feitos na fábrica', aba:'t-pedidos', k:'pedSolic'},
-    {n:pedAberto.length, cor:'#B4271F', ico:_VG_SVG.cartao, tx:'Pedidos a pagar ao fornecedor', aba:'t-pedidos'},
+    {n:(rvPode('pagarFornecedor')?pedAberto.length:0), cor:'#B4271F', ico:_VG_SVG.cartao, tx:'Pedidos a pagar ao fornecedor', aba:'t-pedidos'},
     {n:orcParados, cor:'#5C5A55', ico:_VG_SVG.papel, tx:'Orçamentos parados há mais de 7 dias', aba:'t-funil-leads', k:'orcParados'},
     {n:(S.orcamentos||[]).filter(function(o){return rvOrcAberto(o)&&o.aguardando==='gestao';}).length, cor:'#B4271F', ico:_VG_SVG.alerta, tx:'Orçamentos esperando aprovação da gestão', aba:'t-funil-leads', k:'aprov', cmd:"document.getElementById('vgAprovCard').scrollIntoView({behavior:'smooth'})"},
     {n:pvSemana, cor:'#A04F00', ico:_VG_SVG.relogio, tx:'Pós-venda ainda em aberto', aba:'t-vendas-geral'}
