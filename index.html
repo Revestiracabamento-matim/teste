@@ -829,7 +829,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
 </style>
 <style>
 /* v89: acesso da lider */
-.rv-lider [onclick^="limpar"],.rv-lider #tbPedidos .btn-danger,.rv-lider #tbForns .btn-danger,.rv-lider #tbProfs button,.rv-lider #tbRT button,.rv-lider #tbBonif button,.rv-lider [onclick="exportCSV('pedidos')"]{display:none!important}
+.rv-lider [onclick^="limpar"],.rv-lider #tbPedidos .btn-danger,.rv-lider #tbForns .btn-danger,.rv-lider #tbProfs .btn-danger,.rv-lider #tbRT button,.rv-lider #tbBonif button,.rv-lider [onclick="exportCSV('pedidos')"]{display:none!important}
 .rv-lider #t-pedidos table tr>*:nth-child(12){display:none}
 </style>
 </head>
@@ -944,7 +944,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
   </div>
 
   <!-- TABS VENDEDOR -->
-  <div class="rv-selo">PAINEL v90</div>
+  <div class="rv-selo">PAINEL v91</div>
   <div class="tabs-wrap">
   <div class="tabs hidden" id="vendTabs">
     <button class="tab-btn active" onclick="tab(this,'vt-meumes')"><i class=ic-grafico></i> Meu Mês</button>
@@ -3552,17 +3552,18 @@ function openProfEditModal(nome){
   document.getElementById('profEditNome').value=p.nome;
   document.getElementById('profEditEsp').value=p.esp;
   document.getElementById('profEditTel').value=p.tel||'';
-  document.getElementById('profEditPix').value=p.pix||'';
+  document.getElementById('profEditPix').value=p.pix||'';var _px=document.getElementById('profEditPix');_px.readOnly=!rvPode('rt');_px.title=rvPode('rt')?'':'Só a sócia troca o Pix de um profissional já cadastrado';
   document.getElementById('profEditModal').classList.remove('hidden');
 }
 function closeProfEditModal(){document.getElementById('profEditModal').classList.add('hidden');}
-function saveProfEdit(){if(!rvPode('rt')){rvBloqueado('o cadastro de profissionais');return;}
+function saveProfEdit(){if(!rvPode('rt')&&!rvEhLider()){rvBloqueado('o cadastro de profissionais');return;}
   const orig=document.getElementById('profEditId').value;
   const p=G.profissionais.find(x=>normStr(x.nome)===normStr(orig));if(!p)return;
+  const _pixAntes=p.pix||'';
   p.nome=document.getElementById('profEditNome').value.trim();
   p.esp=document.getElementById('profEditEsp').value;
   p.tel=document.getElementById('profEditTel').value.trim();
-  p.pix=document.getElementById('profEditPix').value.trim();
+  p.pix=rvPode('rt')?document.getElementById('profEditPix').value.trim():_pixAntes; // v91: lider cadastra, mas so a socia troca o Pix de quem ja existe
   saveGlobal();renderAll();closeProfEditModal();
 }
 
@@ -5296,7 +5297,7 @@ function savePV(){const os=osBase(document.getElementById('pvOS').value);const p
   S.posvenda[os]={...existente,fotoStatus:document.getElementById('pvFotoStatus').value,fotoDesc:document.getElementById('pvFotoDesc').value,fotoLink:document.getElementById('pvFotoLink').value,avalStatus:document.getElementById('pvAvalStatus').value,avalNota:document.getElementById('pvAvalNota').value,avalLink:document.getElementById('pvAvalLink').value,follow3:novoF3,follow15:novoF15,follow30:novoF30,followObs,dataF3,dataF15,dataF30,profNome:prof,profValor:profVal};if(prof&&profVal>0&&!S.indicacoes.some(i=>i.os===os)){S.indicacoes.push({id:Date.now(),prof,vend:me.name,venda:profVal,data:hojeISO(),rt:Math.round(profVal*rvRtPct()*100)/100,os});}saveData();renderAll();closePVModal();}
 
 // ===== PROFISSIONAIS (GLOBAL) =====
-function addProf(){if(!rvPode('rt')){rvBloqueado('o cadastro de profissionais');return;}const n=document.getElementById('prNome').value.trim();const e=document.getElementById('prEsp').value;const t=document.getElementById('prTel').value.trim();const p=document.getElementById('prPix').value.trim();if(!n||!e){alert('Preencha nome e especialidade');return;}if(G.profissionais.some(x=>normStr(x.nome)===normStr(n))){alert('Profissional já cadastrado');return;}G.profissionais.push({nome:n,esp:e,tel:t,pix:p});saveGlobal();renderAll();['prNome','prTel','prPix'].forEach(id=>document.getElementById(id).value='');document.getElementById('prEsp').value='';}
+function addProf(){if(!rvPode('rt')&&!rvEhLider()){rvBloqueado('o cadastro de profissionais');return;}const n=document.getElementById('prNome').value.trim();const e=document.getElementById('prEsp').value;const t=document.getElementById('prTel').value.trim();const p=document.getElementById('prPix').value.trim();if(!n||!e){alert('Preencha nome e especialidade');return;}if(G.profissionais.some(x=>normStr(x.nome)===normStr(n))){alert('Profissional já cadastrado');return;}G.profissionais.push({nome:n,esp:e,tel:t,pix:p});saveGlobal();renderAll();['prNome','prTel','prPix'].forEach(id=>document.getElementById(id).value='');document.getElementById('prEsp').value='';}
 function renderProfs(){document.getElementById('tbProfs').innerHTML=G.profissionais.length?G.profissionais.map(p=>('<tr><td><strong>'+(esc(p.nome))+'</strong></td><td>'+(esc(p.esp))+'</td><td>'+(esc(p.tel||'-'))+'</td><td><code>'+(esc(p.pix||'-'))+'</code></td><td><button class="btn btn-sm btn-ghost" onclick="openProfEditModal(&quot;'+(p.nome.replace(/"/g,'&quot;'))+'&quot;)">Editar</button> <button class="btn btn-sm btn-danger" onclick="delProf(&quot;'+(p.nome.replace(/"/g,'&quot;'))+'&quot;)">Remover</button></td></tr>')).join(''):'<tr><td class="empty-row" colspan="5">Nenhum</td></tr>';}
 function delProf(nome){if(!rvPode('rt')){rvBloqueado('o cadastro de profissionais');return;}if(!confirm('Remover o profissional "'+nome+'"?'))return;G.profissionais=G.profissionais.filter(p=>normStr(p.nome)!==normStr(nome));saveGlobal();renderAll();}
 
@@ -6126,7 +6127,6 @@ function rvEhLider(){return rvPapel()==='gerente';}
 function rvAplicarLider(){
   var L=rvEhLider();document.body.classList.toggle('rv-lider',L);
   ['pValor','pmValor'].forEach(function(id){var e=document.getElementById(id);var f=e&&e.closest('.field');if(f)f.style.display=L?'none':'';});
-  var pn=document.getElementById('prNome');var pc=pn&&pn.closest('.card');if(pc)pc.style.display=L?'none':'';
   var sd=document.getElementById('sdOS');var sc=sd&&sd.closest('.card');if(sc)sc.style.display=L?'none':'';
   var ic=document.getElementById('indImportCard'),imp=document.getElementById('t-import'),rt=document.getElementById('srt-rt');
   if(ic&&imp&&rt){if(L){if(ic.parentNode!==imp)imp.appendChild(ic);}else if(ic.parentNode!==rt)rt.insertBefore(ic,rt.firstChild);}
