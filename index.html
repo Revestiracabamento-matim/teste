@@ -944,7 +944,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
   </div>
 
   <!-- TABS VENDEDOR -->
-  <div class="rv-selo">PAINEL v91</div>
+  <div class="rv-selo">PAINEL v92</div>
   <div class="tabs-wrap">
   <div class="tabs hidden" id="vendTabs">
     <button class="tab-btn active" onclick="tab(this,'vt-meumes')"><i class=ic-grafico></i> Meu Mês</button>
@@ -1361,6 +1361,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
 
   <!-- ===================== PEDIDOS ===================== -->
   <div id="t-pedidos" class="tab-pane">
+    <div class="card" id="pzCard"><div class="card-hd"><h3 class="card-title">Prazo dos fornecedores</h3></div><div id="pzBox"></div></div>
     <div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button class="btn btn-sm btn-danger" onclick="limparPedidosMes()"><i class=ic-lixeira></i> Limpar pedidos deste mês</button></div>
     <div class="card">
       <div class="card-hd"><h3 class="card-title">Novo Pedido</h3></div>
@@ -1443,6 +1444,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
         <button class="btn btn-teal" onclick="rvImportarIndicacoesPdf()"><i class=ic-documento></i> Ler o PDF</button>
         <div id="indImportMsg" style="margin-top:12px"></div>
       </div>
+      <div class="card" id="cpCard"><div class="card-hd"><h3 class="card-title">Canal de profissionais</h3></div><div id="cpBox"></div></div>
       <div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button class="btn btn-sm btn-danger" onclick="limparRTMes()"><i class=ic-lixeira></i> Limpar indicações/RT deste mês</button></div>
       <div class="card">
         <div class="card-hd"><h3 class="card-title">TOP Indicadores</h3></div>
@@ -5117,7 +5119,7 @@ function renderPedidos(){const pf=((document.getElementById('pedProdFilter')||{}
 function delPedido(id){if(rvEhLider()){rvBloqueado('excluir pedido');return;}const p=S.pedidos.find(x=>Number(x.id)===Number(id));if(!p)return;if(!confirm('Excluir o pedido de "'+(p.produto||'(sem produto)')+'"'+(p.cliente?' — cliente '+p.cliente:'')+'? Esta ação não pode ser desfeita.'))return;S.pedidos=S.pedidos.filter(x=>Number(x.id)!==Number(id));saveData();renderAll();}
 function openPedModal(id){const p=S.pedidos.find(x=>x.id===id);if(!p)return;document.getElementById('pmId').value=id;const setV=(elId,val)=>{const el=document.getElementById(elId);if(el)el.value=val;};setV('pmProd',p.produto||'');setV('pmQtd',p.qtd||'');setV('pmQtdComp',p.qtdComp||'');setV('pmCliente',p.cliente||'');setV('pmOS',p.os||'');setV('pmSolic',p.solicitante||'');const pmForn=document.getElementById('pmForn');if(pmForn){pmForn.innerHTML='<option value="">— Selecione —</option>'+G.fornecedores.map(f=>'<option value="'+esc(f.nome)+'">'+esc(f.nome)+'</option>').join('');pmForn.value=p.fornecedor||'';}document.getElementById('pmStatus').value=p.status;const pmTipo=document.getElementById('pmTipo');if(pmTipo)pmTipo.value=p.tipo||'venda';const pmValor=document.getElementById('pmValor');if(pmValor)pmValor.value=p.valor||'';const pmPrazo=document.getElementById('pmPrazo');if(pmPrazo)pmPrazo.value=p.prazo||'';const occOpts=['Fora de linha','Sem estoque','Aguardar para pedir','Ver em outra loja'];document.getElementById('pmOcc').value=occOpts.includes(p.ocorrencia)?p.ocorrencia:(p.ocorrencia?'Outro':'');document.getElementById('pmOccOther').value=occOpts.includes(p.ocorrencia)?'':p.ocorrencia;document.getElementById('pmDataCar').value=p.dataCar||'';document.getElementById('pmPgtStatus').value=p.pgtStatus||'Pendente';document.getElementById('pmPgtData').value=p.pgtData||'';document.getElementById('pmPgtForma').value=p.pgtForma||'Pix';document.getElementById('pmPgtSection').style.display=rvPode('pagarFornecedor')?'block':'none';document.getElementById('pedModal').classList.remove('hidden');}
 function closePedModal(){document.getElementById('pedModal').classList.add('hidden');}
-function savePedModal(){const id=Number(document.getElementById('pmId').value);const p=S.pedidos.find(x=>x.id===id);if(!p)return;const gv=elId=>{const el=document.getElementById(elId);return el?el.value:undefined;};const prod=gv('pmProd');if(prod!==undefined)p.produto=prod.trim()||p.produto;const q=gv('pmQtd');if(q!==undefined)p.qtd=q.trim();const qc=gv('pmQtdComp');if(qc!==undefined)p.qtdComp=qc.trim();const cli=gv('pmCliente');if(cli!==undefined)p.cliente=cli.trim();const os=gv('pmOS');if(os!==undefined)p.os=os.trim().toUpperCase();const forn=gv('pmForn');if(forn!==undefined)p.fornecedor=forn;p.status=document.getElementById('pmStatus').value;const pmTipo=document.getElementById('pmTipo');if(pmTipo)p.tipo=pmTipo.value;const pmValor=document.getElementById('pmValor');if(pmValor&&pmValor.value)p.valor=parseFloat(pmValor.value)||p.valor||0;const pmPrazo=document.getElementById('pmPrazo');if(pmPrazo)p.prazo=pmPrazo.value||p.prazo||'';const occ=document.getElementById('pmOcc').value;p.ocorrencia=occ==='Outro'?document.getElementById('pmOccOther').value:occ;p.dataCar=document.getElementById('pmDataCar').value;if(rvPode('pagarFornecedor')){p.pgtStatus=document.getElementById('pmPgtStatus').value;p.pgtData=document.getElementById('pmPgtData').value;p.pgtForma=document.getElementById('pmPgtForma').value;}saveData();renderAll();closePedModal();}
+function savePedModal(){const id=Number(document.getElementById('pmId').value);const p=S.pedidos.find(x=>x.id===id);if(!p)return;const gv=elId=>{const el=document.getElementById(elId);return el?el.value:undefined;};const prod=gv('pmProd');if(prod!==undefined)p.produto=prod.trim()||p.produto;const q=gv('pmQtd');if(q!==undefined)p.qtd=q.trim();const qc=gv('pmQtdComp');if(qc!==undefined)p.qtdComp=qc.trim();const cli=gv('pmCliente');if(cli!==undefined)p.cliente=cli.trim();const os=gv('pmOS');if(os!==undefined)p.os=os.trim().toUpperCase();const forn=gv('pmForn');if(forn!==undefined)p.fornecedor=forn;const _stAntes=p.status;p.status=document.getElementById('pmStatus').value;if((p.status==='Carregado'||p.status==='Entregue')&&_stAntes!=='Carregado'&&_stAntes!=='Entregue'&&!p.chegou)p.chegou=hojeISO();const pmTipo=document.getElementById('pmTipo');if(pmTipo)p.tipo=pmTipo.value;const pmValor=document.getElementById('pmValor');if(pmValor&&pmValor.value)p.valor=parseFloat(pmValor.value)||p.valor||0;const pmPrazo=document.getElementById('pmPrazo');if(pmPrazo)p.prazo=pmPrazo.value||p.prazo||'';const occ=document.getElementById('pmOcc').value;p.ocorrencia=occ==='Outro'?document.getElementById('pmOccOther').value:occ;p.dataCar=document.getElementById('pmDataCar').value;if(rvPode('pagarFornecedor')){p.pgtStatus=document.getElementById('pmPgtStatus').value;p.pgtData=document.getElementById('pmPgtData').value;p.pgtForma=document.getElementById('pmPgtForma').value;}saveData();renderAll();closePedModal();}
 
 // ===== PÓS-VENDA =====
 function osBase(os){
@@ -7650,6 +7652,91 @@ function renderVisao(){
   try{rvEsconderVazios();}catch(e){console.error('rvEsconderVazios',e);}
 }
 // ===== v45: QUADROS DA GESTAO =====
+// ===== v92: PRAZO DOS FORNECEDORES (prometido x cumprido) =====
+function _pzTodos(){
+  var m={};
+  Object.keys(_allData||{}).forEach(function(k){if(k===currentMonth)return;((_allData[k]||{}).pedidos||[]).forEach(function(p){if(p&&p.id!=null)m[String(p.id)]=p;});});
+  (S.pedidos||[]).forEach(function(p){if(p&&p.id!=null)m[String(p.id)]=p;});
+  return Object.keys(m).map(function(k){return m[k];});
+}
+function _pzChegou(p){if(p.chegou)return p.chegou;return (p.status==='Carregado'||p.status==='Entregue')?(p.dataCar||''):'';}
+function _pzDias(a,b){return Math.round((dataMs(a)-dataMs(b))/86400000);}
+function rvRenderPrazoForn(){
+  var box=document.getElementById('pzBox');if(!box)return;
+  var hoje=hojeISO(),lim=dataMs(hoje)-90*86400000,F={},atrasAgora=[],semPrazo=0,cheg=0,noPrazo=0,diasAtr=[];
+  _pzTodos().forEach(function(p){
+    if(!p||p.status==='Cancelado'||p.status==='Solicitado')return;
+    var nome=p.fornecedor||'(sem fornecedor)',f=F[nome]||(F[nome]={nome:nome,cheg:0,ok:0,atr:[],agora:0});
+    var ch=_pzChegou(p);
+    if(!ch){
+      if(!p.prazo){semPrazo++;return;}
+      if(dataMs(p.prazo)<dataMs(hoje)){f.agora++;atrasAgora.push(p);}
+      return;
+    }
+    if(!p.prazo||dataMs(ch)<lim)return;
+    var d=_pzDias(ch,p.prazo);cheg++;f.cheg++;
+    if(d<=0){noPrazo++;f.ok++;}else{diasAtr.push(d);f.atr.push(d);}
+  });
+  var pct=cheg?Math.round(noPrazo*100/cheg):null,med=diasAtr.length?Math.round(diasAtr.reduce(function(s,x){return s+x;},0)/diasAtr.length):null;
+  var cor=pct===null?'':(pct>=90?'rv-tom-ok':(pct>=75?'rv-tom-at':'rv-tom-ruim'));
+  var h='<div class="metrics c4" style="margin-bottom:12px">'+
+    '<div class="metric metric-top '+cor+'"><div class="metric-lbl">Chegou no prazo (90 dias)</div><div class="metric-val">'+(pct===null?'—':pct+'%')+'</div><div style="font-size:11px;color:var(--muted)">'+cheg+' pedido'+(cheg===1?'':'s')+' com prazo e data de chegada</div></div>'+
+    '<div class="metric metric-top"><div class="metric-lbl">Atraso médio de quem atrasou</div><div class="metric-val">'+(med===null?'—':med+' dia'+(med===1?'':'s'))+'</div></div>'+
+    '<div class="metric metric-top '+(atrasAgora.length?'rv-tom-ruim':'rv-tom-ok')+'"><div class="metric-lbl">Atrasados agora</div><div class="metric-val">'+atrasAgora.length+'</div><div style="font-size:11px;color:var(--muted)">prazo passou e não chegou</div></div>'+
+    '<div class="metric metric-top '+(semPrazo?'rv-tom-at':'')+'"><div class="metric-lbl">Pedidos sem prazo</div><div class="metric-val">'+semPrazo+'</div><div style="font-size:11px;color:var(--muted)">sem prazo não dá para cobrar</div></div></div>';
+  var L=Object.keys(F).map(function(k){return F[k];}).filter(function(f){return f.cheg||f.agora;});
+  L.sort(function(a,b){if(b.agora!==a.agora)return b.agora-a.agora;var pa=a.cheg?a.ok/a.cheg:1,pb=b.cheg?b.ok/b.cheg:1;return pa-pb;});
+  if(L.length){
+    h+='<div class="tbl-wrap"><table><thead><tr><th>Fornecedor</th><th>Chegaram (90 dias)</th><th>No prazo</th><th>Atraso médio</th><th>Atrasados agora</th></tr></thead><tbody>'+
+      L.map(function(f){var p=f.cheg?Math.round(f.ok*100/f.cheg):null,m=f.atr.length?Math.round(f.atr.reduce(function(s,x){return s+x;},0)/f.atr.length):null;
+        var c=p===null?'var(--muted)':(p>=90?'#1E7B4F':(p>=75?'#A04F00':'#B4271F'));
+        return '<tr><td><strong>'+_vgEsc(f.nome)+'</strong></td><td style="text-align:center">'+f.cheg+'</td><td style="text-align:center;font-weight:700;color:'+c+'">'+(p===null?'—':p+'%')+'</td><td style="text-align:center">'+(m===null?'—':m+' d')+'</td><td style="text-align:center;font-weight:700;color:'+(f.agora?'#B4271F':'var(--muted)')+'">'+f.agora+'</td></tr>';}).join('')+'</tbody></table></div>';
+  }
+  if(atrasAgora.length){
+    atrasAgora.sort(function(a,b){return dataMs(a.prazo)-dataMs(b.prazo);});
+    h+='<div class="modal-section-title" style="margin-top:12px">Cobrar hoje</div><div class="tbl-wrap"><table><thead><tr><th>Fornecedor</th><th>Produto</th><th>Cliente</th><th>O.S.</th><th>Prazo</th><th>Atraso</th></tr></thead><tbody>'+
+      atrasAgora.slice(0,15).map(function(p){return '<tr><td>'+_vgEsc(p.fornecedor||'—')+'</td><td>'+_vgEsc(p.produto||'—')+'</td><td>'+_vgEsc(p.cliente||'—')+'</td><td><code>'+_vgEsc(p.os||'-')+'</code></td><td>'+fmtDataBR(p.prazo)+'</td><td style="color:#B4271F;font-weight:700">'+_pzDias(hoje,p.prazo)+' d</td></tr>';}).join('')+'</tbody></table></div>'+
+      (atrasAgora.length>15?'<div style="font-size:12px;color:var(--muted);margin-top:6px">e mais '+(atrasAgora.length-15)+'.</div>':'');
+  }
+  h+='<div style="font-size:12px;color:var(--muted);margin-top:10px">Conta pelo prazo de entrega previsto do pedido. A data de chegada é gravada sozinha quando o pedido é marcado como Carregado ou Entregue; nos pedidos antigos usa a data de carregamento.</div>';
+  box.innerHTML=h;
+}
+// ===== v92: CANAL DE PROFISSIONAIS (quanto da venda vem de arquiteto/designer/etc.) =====
+function _cpInd(m){return (m===currentMonth?(S.indicacoes||[]):(_vgDados(m).indicacoes||[])).filter(function(i){return i&&i.prof;});}
+function _cpVendidoLoja(m){return rvTemVendido(m)?rvVendidoMes(m):rvRecebidoMes(m);}
+function rvRenderCanalProf(){
+  var box=document.getElementById('cpBox');if(!box)return;
+  var iA=MONTHS.indexOf(currentMonth);if(iA<0){box.innerHTML='';return;}
+  var primeiro={},ultimo={},totalP={},porMes={};
+  MONTHS.slice(0,iA+1).forEach(function(m,i){
+    var x={val:0,profs:{}};
+    _cpInd(m).forEach(function(r){var k=normStr(r.prof);if(!k)return;x.val+=_vgNum(r.venda);x.profs[k]=r.prof;if(!(k in primeiro))primeiro[k]=i;ultimo[k]=i;totalP[k]=(totalP[k]||0)+_vgNum(r.venda);});
+    porMes[m]=x;
+  });
+  var at=porMes[currentMonth],vl=_cpVendidoLoja(currentMonth),pct=vl>0?Math.round(at.val*1000/vl)/10:null;
+  var nMes=Object.keys(at.profs).length,novos=Object.keys(at.profs).filter(function(k){return primeiro[k]===iA;}).length;
+  var ativos={};MONTHS.slice(Math.max(0,iA-2),iA+1).forEach(function(m){Object.keys(porMes[m].profs).forEach(function(k){ativos[k]=1;});});
+  var nAt=Object.keys(ativos).length;
+  var nomes={};Object.keys(porMes).forEach(function(m){Object.keys(porMes[m].profs).forEach(function(k){nomes[k]=porMes[m].profs[k];});});
+  var esfr=Object.keys(ultimo).filter(function(k){return ultimo[k]<iA-2&&ultimo[k]>=iA-14;}).sort(function(a,b){return totalP[b]-totalP[a];});
+  var h='<div class="metrics c4" style="margin-bottom:12px">'+
+    '<div class="metric metric-top"><div class="metric-lbl">Do vendido no mês, veio de profissional</div><div class="metric-val">'+(pct===null?'—':String(pct).replace('.',',')+'%')+'</div><div style="font-size:11px;color:var(--muted)">'+fmtShort(at.val)+' de '+fmtShort(vl)+'</div></div>'+
+    '<div class="metric metric-top"><div class="metric-lbl">Profissionais que indicaram no mês</div><div class="metric-val">'+nMes+'</div><div style="font-size:11px;color:var(--muted)">'+novos+' indicaram pela primeira vez</div></div>'+
+    '<div class="metric metric-top"><div class="metric-lbl">Ativos (últimos 3 meses)</div><div class="metric-val">'+nAt+'</div></div>'+
+    '<div class="metric metric-top '+(esfr.length?'rv-tom-at':'')+'"><div class="metric-lbl">Esfriando</div><div class="metric-val">'+esfr.length+'</div><div style="font-size:11px;color:var(--muted)">indicaram antes, nada há 3 meses</div></div></div>';
+  var ult=MONTHS.slice(Math.max(0,iA-5),iA+1);
+  h+='<div class="tbl-wrap"><table><thead><tr><th>Mês</th><th>Veio de profissional</th><th>% do vendido</th><th>Profissionais</th></tr></thead><tbody>'+
+    ult.map(function(m){var x=porMes[m],v=_cpVendidoLoja(m),p=v>0?Math.round(x.val*1000/v)/10:null;return '<tr><td>'+_vgEsc(MLAB[m]||m)+'</td><td>'+fmtShort(x.val)+'</td><td style="font-weight:700">'+(p===null?'—':String(p).replace('.',',')+'%')+'</td><td style="text-align:center">'+Object.keys(x.profs).length+'</td></tr>';}).join('')+'</tbody></table></div>';
+  if(esfr.length){
+    h+='<div class="modal-section-title" style="margin-top:12px">Esfriando — ligar ou visitar</div><div class="tbl-wrap"><table><thead><tr><th>Profissional</th><th>Última indicação</th><th>Total já indicado</th></tr></thead><tbody>'+
+      esfr.slice(0,10).map(function(k){return '<tr><td><strong>'+_vgEsc(nomes[k])+'</strong></td><td>'+_vgEsc(MLAB[MONTHS[ultimo[k]]]||MONTHS[ultimo[k]])+'</td><td>'+fmtShort(totalP[k])+'</td></tr>';}).join('')+'</tbody></table></div>';
+  }
+  h+='<div style="font-size:12px;color:var(--muted);margin-top:10px">Conta pelo relatório de indicações importado, no mês da data de cada venda. O total do mês é o vendido (Vendas Realizadas); sem esse relatório, usa o recebido.</div>';
+  box.innerHTML=h;
+}
+var _rvRenderPed0=renderPedidos;renderPedidos=function(){_rvRenderPed0.apply(this,arguments);try{rvRenderPrazoForn();}catch(e){console.error('prazoForn',e);}};
+var _rvRenderRT0=renderRT;renderRT=function(){_rvRenderRT0.apply(this,arguments);try{rvRenderCanalProf();}catch(e){console.error('canalProf',e);}};
+
 function rvRenderAprov(){
   var el=document.getElementById('vgAprov');if(!el)return;
   var pend=[],resp=[];
