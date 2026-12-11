@@ -944,7 +944,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
   </div>
 
   <!-- TABS VENDEDOR -->
-  <div class="rv-selo">PAINEL v93</div>
+  <div class="rv-selo">PAINEL v94</div>
   <div class="tabs-wrap">
   <div class="tabs hidden" id="vendTabs">
     <button class="tab-btn active" onclick="tab(this,'vt-meumes')"><i class=ic-grafico></i> Meu Mês</button>
@@ -3538,7 +3538,7 @@ function saveVendData(){if(!rvPode('usuarios')){rvBloqueado('mexer no cadastro d
 function openFornEditModal(nome){
   const f=G.fornecedores.find(x=>normStr(x.nome)===normStr(nome));if(!f)return;
   document.getElementById('fornEditId').value=f.nome;
-  document.getElementById('fornEditNome').value=f.nome;
+  document.getElementById('fornEditNome').value=f.nome;document.getElementById('fornEditNome').readOnly=rvEhLider(); // v94: trocar o nome apaga o antigo, e apagar e so da socia
   document.getElementById('fornEditPgt').value=f.pgt||'Pix';
   document.getElementById('fornEditContato').value=f.contato||'';
   document.getElementById('fornEditObs').value=f.obs||'';
@@ -3548,7 +3548,7 @@ function closeFornEditModal(){document.getElementById('fornEditModal').classList
 function saveFornEdit(){
   const orig=document.getElementById('fornEditId').value;
   const f=G.fornecedores.find(x=>normStr(x.nome)===normStr(orig));if(!f)return;
-  f.nome=document.getElementById('fornEditNome').value.trim();
+  if(!rvEhLider())f.nome=document.getElementById('fornEditNome').value.trim();
   f.pgt=document.getElementById('fornEditPgt').value;
   f.contato=document.getElementById('fornEditContato').value.trim();
   f.obs=document.getElementById('fornEditObs').value.trim();
@@ -3559,7 +3559,7 @@ function saveFornEdit(){
 function openProfEditModal(nome){
   const p=G.profissionais.find(x=>normStr(x.nome)===normStr(nome));if(!p)return;
   document.getElementById('profEditId').value=p.nome;
-  document.getElementById('profEditNome').value=p.nome;
+  document.getElementById('profEditNome').value=p.nome;document.getElementById('profEditNome').readOnly=rvEhLider();
   document.getElementById('profEditEsp').value=p.esp;
   document.getElementById('profEditTel').value=p.tel||'';
   document.getElementById('profEditPix').value=p.pix||'';var _px=document.getElementById('profEditPix');_px.readOnly=!rvPode('rt');_px.title=rvPode('rt')?'':'Só a sócia troca o Pix de um profissional já cadastrado';
@@ -3570,7 +3570,7 @@ function saveProfEdit(){if(!rvPode('rt')&&!rvEhLider()){rvBloqueado('o cadastro 
   const orig=document.getElementById('profEditId').value;
   const p=G.profissionais.find(x=>normStr(x.nome)===normStr(orig));if(!p)return;
   const _pixAntes=p.pix||'';
-  p.nome=document.getElementById('profEditNome').value.trim();
+  if(!rvEhLider())p.nome=document.getElementById('profEditNome').value.trim();
   p.esp=document.getElementById('profEditEsp').value;
   p.tel=document.getElementById('profEditTel').value.trim();
   p.pix=rvPode('rt')?document.getElementById('profEditPix').value.trim():_pixAntes; // v91: lider cadastra, mas so a socia troca o Pix de quem ja existe
