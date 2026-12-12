@@ -974,7 +974,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
   </div>
 
   <!-- TABS VENDEDOR -->
-  <div class="rv-selo">PAINEL v96</div>
+  <div class="rv-selo">PAINEL v97</div>
   <div class="tabs-wrap">
   <div class="tabs hidden" id="vendTabs">
     <button class="tab-btn active" onclick="tab(this,'vt-meudia')"><i class=ic-ok></i> Meu dia</button>
@@ -2796,7 +2796,7 @@ function entrarNoApp(){
   }
   renderAll();
   setTimeout(rvFadeVendTabs,50);
-  if(!window._refV){window._refV=setInterval(autoRefreshVendas,8000);}
+  if(!window._refV){window._refV=setInterval(autoRefreshVendas,20000);} // v97: 20s (era 8s)
 }
 
 // v66: seta na borda direita da barra do vendedor quando ha abas escondidas para rolar
@@ -3341,6 +3341,9 @@ function autoRefreshVendas(){
   // Só adia se há gravação EM ANDAMENTO ou pendente na fila principal (não trava por retry)
   if(_filaAtiva||_fila.length)return;
   if(document.querySelectorAll('.modal-overlay:not(.hidden)').length)return;
+  // v97: nao atualiza com a pagina escondida, nem enquanto a pessoa escreve ou escolhe algo (a tela redesenhada apagava o que ela digitava)
+  if(document.hidden)return;
+  var _ae=document.activeElement;if(_ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(_ae.tagName))return;
   var _seqAntes=_seqGrav;
   chamarPorta({action:'getAll',token:_token},
     function(res){
@@ -7787,8 +7790,11 @@ function _tfQtdPedChegou(){
 }
 function _tfQtdSemEntrega(){try{return (vendasPendentesEntrega()||[]).filter(function(v){return normStr(v.vendedor)===normStr(me.name);}).length;}catch(e){return 0;}}
 function rvTfIr(aba){var b=[].slice.call(document.querySelectorAll('#vendTabs .tab-btn')).find(function(x){return (x.getAttribute('onclick')||'').indexOf("'"+aba+"'")>=0;});if(b)b.click();window.scrollTo(0,0);}
+function _tfGuardar(el){var v={};if(el)[].slice.call(el.querySelectorAll('input[id],select[id],textarea[id]')).forEach(function(i){v[i.id]=i.value;});return v;}
+function _tfDevolver(v){Object.keys(v).forEach(function(id){var i=document.getElementById(id);if(i&&v[id]!=='')i.value=v[id];});}
 function rvRenderMeuDia(){
   var el=document.getElementById('mdCorpo');if(!el||!me)return;
+  var _tfAnt=_tfGuardar(el);
   var hoje=hojeISO(),u=_tfEu(),dom=_tfDomingo(hoje);
   var dia=_tfItens(['vendas'],'dia'),sem=_tfItens(['vendas'],'semana');
   var feitas=dia.filter(function(r){return _tfFeita(r,hoje,u);}).length,semF=sem.filter(function(r){return _tfFeita(r,hoje,u);}).length;
@@ -7811,7 +7817,7 @@ function rvRenderMeuDia(){
     });
   }
   h+='<div class="av-card"><div class="av-tit">'+RV_TF_GRUPO.semana+'</div>'+sem.map(function(r){return _tfItemHtml(r,hoje,u,true);}).join('')+'</div>';
-  el.innerHTML=h;
+  el.innerHTML=h;_tfDevolver(_tfAnt);
   var bt=[].slice.call(document.querySelectorAll('#vendTabs .tab-btn')).find(function(x){return (x.getAttribute('onclick')||'').indexOf("'vt-meudia'")>=0;});
   if(bt){var falta=(dom?0:dia.length-feitas)+av.length;bt.innerHTML='<i class=ic-ok></i> Meu dia'+(falta?' <span class="tf-bt-n">'+falta+'</span>':'');}
 }
@@ -7833,7 +7839,7 @@ function rvTfPassar(){
   var pes=(G.vendedores||[]).find(function(v){return normStr(v.usuario)===normStr(u);});if(!pes)return;
   var hoje=hojeISO(),ar=_tfAreas(pes.papel);
   _tfGravar({id:'av-'+Date.now(),mes:_tfMes(hoje),dia:hoje,usuario:normStr(pes.usuario),nome:pes.nome,area:ar[0]||'',chave:'avulsa',titulo:tit.slice(0,200),tipo:'avulsa',status:'aberta',feitaEm:'',criadoPor:me.name,prazo:(pz&&pz.value)||hoje});
-  if(t)t.value='';if(msg)msg.innerHTML=_rvAlerta('','<i class=ic-ok></i> Tarefa passada para '+_vgEsc(pes.nome)+'. Aparece no "Meu dia" dela.');
+  if(t)t.value='';if(p)p.value='';if(msg)msg.innerHTML=_rvAlerta('','<i class=ic-ok></i> Tarefa passada para '+_vgEsc(pes.nome)+'. Aparece no "Meu dia" dela.');
   rvTfRenderTudo();
 }
 function rvTfApagar(id){
@@ -7854,6 +7860,7 @@ function _tfResumoPessoa(p,hoje){
 }
 function rvRenderTarefasGestao(){
   var el=document.getElementById('tfCorpo');if(!el||!me||!rvEhGestao())return;
+  var _tfAnt=_tfGuardar(el);
   var hoje=hojeISO(),h='';
   if(rvEhLider()){
     var u=_tfEu(),li=_tfItens(['lider'],'dia'),ls=_tfItens(['lider'],'semana'),pend=0,atrF=0;
@@ -7903,7 +7910,7 @@ function rvRenderTarefasGestao(){
     h+='<div class="av-card"><div class="av-tit">Quem participa das tarefas</div><div class="tf-sub" style="margin-top:0">Tire quem não trabalha mais na loja ou não é pessoa (ex.: Loja Web).</div>'+
       todos.map(function(v){var dentro=fora.indexOf(normStr(v.usuario))<0;return '<label class="tf-part"><input type="checkbox"'+(dentro?' checked':'')+' onchange="rvTfForaTroca(\''+_vgEsc(v.usuario)+'\',this.checked)"> '+_vgEsc(v.nome)+' <span>('+_vgEsc(v.papel)+')</span></label>';}).join('')+'</div>';
   }
-  el.innerHTML=h;
+  el.innerHTML=h;_tfDevolver(_tfAnt);
 }
 
 // ===== v92: PRAZO DOS FORNECEDORES (prometido x cumprido) =====
