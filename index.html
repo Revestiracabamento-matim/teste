@@ -860,6 +860,18 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
 .tf-feita{font-size:13px;padding:6px 0;border-top:1px solid #EEE9E0}.tf-feita span{color:#5C5A55}
 .tf-part{display:block;padding:6px 0;font-size:14px}.tf-part span{color:#5C5A55;font-size:12px}
 .tf-bt-n{display:inline-block;min-width:18px;padding:0 6px;margin-left:4px;border-radius:99px;background:#A04F00;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
+/* v98: tarefas na entrada + aviso */
+.tf-alerta{position:fixed;left:50%;transform:translateX(-50%);top:70px;z-index:9998;display:none;align-items:center;gap:10px;max-width:min(640px,94vw);padding:10px 12px 10px 14px;border-radius:12px;background:#07514E;color:#fff;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.tf-alerta-atr{background:#B4271F}
+.tf-al-tx{flex:1;line-height:1.35}
+.tf-al-bt{flex:0 0 auto;border:0;border-radius:8px;background:#fff;color:#07514E;font:inherit;font-weight:700;padding:6px 12px;cursor:pointer}
+.tf-alerta-atr .tf-al-bt{color:#B4271F}
+.tf-al-x{flex:0 0 auto;border:0;background:none;color:#fff;font-size:20px;line-height:1;cursor:pointer;padding:0 4px}
+.tf-home .tf-item,.tf-home .tf-av{border-top-color:#EEE9E0}
+.tf-mini{display:flex;flex-wrap:wrap;gap:8px}
+.tf-mini-p{display:flex;flex-direction:column;align-items:center;min-width:76px;padding:8px 10px;border:1px solid #E6E1D8;border-radius:10px;background:#FAF8F4;font:inherit;cursor:pointer;color:#141413}
+.tf-mini-p span{font-size:12px;color:#5C5A55}.tf-mini-p strong{font-size:16px}.tf-mini-p em{font-style:normal;font-size:10px;color:#B4271F;font-weight:700}
+.tf-aviso{font-size:13px;color:#3D3B37}
 </style>
 </head>
 <body onload="rvPintarLogos()">
@@ -974,7 +986,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
   </div>
 
   <!-- TABS VENDEDOR -->
-  <div class="rv-selo">PAINEL v97</div>
+  <div class="rv-selo">PAINEL v98</div>
   <div class="tabs-wrap">
   <div class="tabs hidden" id="vendTabs">
     <button class="tab-btn active" onclick="tab(this,'vt-meudia')"><i class=ic-ok></i> Meu dia</button>
@@ -1076,6 +1088,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
       </div>
     </div>
 
+    <div id="vgTfHome"></div>
     <div class="vg-hero">
       <div>
         <div class="vg-hero-lbl" id="vgHeroLbl">Faturamento realizado</div>
@@ -2816,6 +2829,7 @@ function rvFadeVendTabs(){RV_FADES.forEach(function(p){rvFadeUm(p[0],p[1]);});}
 })();
 function logout(){
   window._rvModoVend=false;
+  try{var _ta=document.getElementById('rvTfAlerta');if(_ta)_ta.style.display='none';_tfTitulo(0);}catch(e){}
   // v40: com gravacao pendente, nao sai (senao perde o que ainda esta indo para a nuvem)
   if(_filaAtiva||_fila.length){alert('Ainda estou salvando na nuvem. Espere a faixa verde "Tudo salvo" e clique em Sair de novo.');return;}
   if(_filaRetry.length&&!confirm('Há registros que NÃO foram salvos na nuvem (faixa vermelha). Se sair agora, eles se perdem. Sair mesmo assim?'))return;
@@ -3811,10 +3825,10 @@ function mesNumero(nome){
 function renderAll(){
   try{populateSelects();}catch(e){console.warn('populateSelects:',e);}
   if(rvEhGestao()){
-    const fns=[renderAVista,renderLeitura,vgPrepararSelects,renderVisao,clPrepararSelect,renderClientes,renderPerdas,renderRelatorio,renderConfig,renderDash,renderResumo,renderFunil,renderVendasList,renderVendedores,renderForns,renderPedidos,renderPV,renderProfs,renderRT,renderBonif,renderEntregasPendentes,rvRenderTarefasGestao];
+    const fns=[renderAVista,renderLeitura,vgPrepararSelects,renderVisao,clPrepararSelect,renderClientes,renderPerdas,renderRelatorio,renderConfig,renderDash,renderResumo,renderFunil,renderVendasList,renderVendedores,renderForns,renderPedidos,renderPV,renderProfs,renderRT,renderBonif,renderEntregasPendentes,rvRenderTarefasGestao,rvRenderVgTarefas,rvTfAlerta];
     fns.forEach(fn=>{try{fn();}catch(e){console.error(fn.name+' erro:',e);}});
   }else{
-    const fns=[rvRenderMeuDia,renderMeuMes,renderVendDashboard,renderAVistaVend,renderLigarHoje,renderVendVendas,renderVendOrcs,renderVendPedidos,renderVendPV,renderVendBonif];
+    const fns=[rvRenderMeuDia,rvTfAlerta,renderMeuMes,renderVendDashboard,renderAVistaVend,renderLigarHoje,renderVendVendas,renderVendOrcs,renderVendPedidos,renderVendPV,renderVendBonif];
     fns.forEach(fn=>{try{fn();}catch(e){console.error(fn.name+' erro:',e);}});
   }
 }
@@ -7756,7 +7770,7 @@ function rvTfConcluir(id){
   _tfGravar({id:x.id,status:'feita',feitaEm:new Date().toISOString(),obs:obs?obs.value.trim().slice(0,200):''});
   rvTfRenderTudo();
 }
-function rvTfRenderTudo(){try{rvRenderMeuDia();}catch(e){console.error('meuDia',e);}try{rvRenderTarefasGestao();}catch(e){console.error('tarefasGestao',e);}try{if(rvEhGestao())renderVisao();}catch(e){}}
+function rvTfRenderTudo(){try{rvRenderVgTarefas();}catch(e){console.error('vgTarefas',e);}try{rvTfAlerta();}catch(e){}try{rvRenderMeuDia();}catch(e){console.error('meuDia',e);}try{rvRenderTarefasGestao();}catch(e){console.error('tarefasGestao',e);}try{if(rvEhGestao())renderVisao();}catch(e){}}
 function _tfAvulsasDe(u){return RV_TAREFAS.filter(function(t){return t&&t.tipo==='avulsa'&&normStr(t.usuario)===normStr(u)&&t.status!=='feita';});}
 function _tfAtrasada(t){return t.status!=='feita'&&t.prazo&&String(t.prazo).slice(0,10)<hojeISO();}
 function rvTfAtrasadasEquipe(){return RV_TAREFAS.filter(function(t){return t&&t.tipo==='avulsa'&&_tfAtrasada(t);});}
@@ -7789,7 +7803,7 @@ function _tfQtdPedChegou(){
     return todosPedidosTodosMeses().filter(function(p){return p&&p.status==='Carregado'&&(normStr(p.solicitante)===normStr(me.name)||minhas[osBase(p.os)]);}).length;}catch(e){return 0;}
 }
 function _tfQtdSemEntrega(){try{return (vendasPendentesEntrega()||[]).filter(function(v){return normStr(v.vendedor)===normStr(me.name);}).length;}catch(e){return 0;}}
-function rvTfIr(aba){var b=[].slice.call(document.querySelectorAll('#vendTabs .tab-btn')).find(function(x){return (x.getAttribute('onclick')||'').indexOf("'"+aba+"'")>=0;});if(b)b.click();window.scrollTo(0,0);}
+function rvTfIr(aba){if(!rvEhGestao()){var _bts=document.getElementById('vendTabs');if(_bts&&_bts.classList.contains('hidden'))return;}var b=[].slice.call(document.querySelectorAll('#vendTabs .tab-btn')).find(function(x){return (x.getAttribute('onclick')||'').indexOf("'"+aba+"'")>=0;});if(b)b.click();window.scrollTo(0,0);}
 function _tfGuardar(el){var v={};if(el)[].slice.call(el.querySelectorAll('input[id],select[id],textarea[id]')).forEach(function(i){v[i.id]=i.value;});return v;}
 function _tfDevolver(v){Object.keys(v).forEach(function(id){var i=document.getElementById(id);if(i&&v[id]!=='')i.value=v[id];});}
 function rvRenderMeuDia(){
@@ -7820,6 +7834,63 @@ function rvRenderMeuDia(){
   el.innerHTML=h;_tfDevolver(_tfAnt);
   var bt=[].slice.call(document.querySelectorAll('#vendTabs .tab-btn')).find(function(x){return (x.getAttribute('onclick')||'').indexOf("'vt-meudia'")>=0;});
   if(bt){var falta=(dom?0:dia.length-feitas)+av.length;bt.innerHTML='<i class=ic-ok></i> Meu dia'+(falta?' <span class="tf-bt-n">'+falta+'</span>':'');}
+}
+// ----- v98: tarefas na entrada do painel + alerta de tarefa nova/atrasada -----
+function _tfLiderHtml(hoje){
+  var u=_tfEu(),li=_tfItens(['lider'],'dia'),ls=_tfItens(['lider'],'semana'),pend=0,atrF=0,h='';
+  try{(S.orcamentos||[]).forEach(function(o){var a=rvAprov(o);if(a&&a.status==='pendente'&&rvOrcAberto(o))pend++;});}catch(e){}
+  try{atrF=_pzTodos().filter(function(p){return p&&p.prazo&&p.status!=='Cancelado'&&p.status!=='Solicitado'&&!_pzChegou(p)&&dataMs(p.prazo)<dataMs(hoje);}).length;}catch(e){}
+  var avL=_tfAvulsasDe(u),feitas=li.filter(function(r){return _tfFeita(r,hoje,u);}).length;
+  h+='<div class="vg-card tf-home" style="margin-bottom:18px"><div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><h3 class="vg-card-tit">Minhas tarefas de hoje</h3><span class="vg-tag">'+(_tfDomingo(hoje)?'DOMINGO':(feitas+' DE '+li.length))+'</span></div>';
+  if(avL.length)h+='<div class="tf-sub">Passadas para você</div>'+avL.map(function(t){return _tfAvulsaHtml(t,true);}).join('');
+  h+='<div class="tf-sub">Rotina de líder</div>'+li.map(function(r){return _tfItemHtml(r,hoje,u,!_tfDomingo(hoje));}).join('')+
+    '<div class="tf-sub">O sistema cobra sozinho:</div>'+_tfAutoHtml([
+      {n:rvTfAtrasadasEquipe().length,t:'Tarefas passadas para a equipe que venceram sem ser feitas',go:"vgIrPara('t-tarefas')"},
+      {n:pend,t:'Pedidos de desconto esperando a sócia (cobre a resposta)',go:"vgIrPara('t-funil-leads')"},
+      {n:atrF,t:'Pedidos de fornecedor atrasados: cobrar hoje',go:"vgIrPara('t-pedidos')"}])+
+    '<div class="tf-sub">'+RV_TF_GRUPO.semana+'</div>'+ls.map(function(r){return _tfItemHtml(r,hoje,u,true);}).join('')+
+    '<div class="tf-sub" style="font-weight:400">A rotina de vendas (abertura e fechamento) fica no "Meu dia" de "Minhas vendas".</div></div>';
+  return h;
+}
+function rvRenderVgTarefas(){
+  var el=document.getElementById('vgTfHome');if(!el||!me||!rvEhGestao())return;
+  var ant=_tfGuardar(el),hoje=hojeISO();
+  if(rvEhLider()){el.innerHTML=_tfLiderHtml(hoje);_tfDevolver(ant);return;}
+  var R=rvTfEquipe().map(function(p){return _tfResumoPessoa(p,hoje);}),tot=0,fei=0;
+  R.forEach(function(x){tot+=x.hojeE;fei+=x.hojeF;});
+  var atr=rvTfAtrasadasEquipe().length;
+  el.innerHTML='<div class="vg-card tf-home" style="margin-bottom:18px"><div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><h3 class="vg-card-tit">Tarefas da equipe hoje</h3><span class="vg-tag">'+(_tfDomingo(hoje)?'DOMINGO':(fei+' DE '+tot))+'</span></div>'+
+    '<div class="vg-sub" style="margin:4px 0 8px">'+(atr?('<b style="color:#B4271F">'+atr+' tarefa'+(atr>1?'s':'')+' passada'+(atr>1?'s':'')+' vencida'+(atr>1?'s':'')+'</b> · '):'')+'Toque para ver quem fez o quê e passar tarefas.</div>'+
+    '<div class="tf-mini">'+R.map(function(x){var p=x.hojeE?Math.round(x.hojeF*100/x.hojeE):0,c=!x.hojeE?'#5C5A55':(p>=90?'#17795E':(p>=50?'#A04F00':'#B4271F'));
+      return '<button type="button" class="tf-mini-p" onclick="vgIrPara(\'t-tarefas\')"><span>'+_vgEsc(String(x.nome).split(' ')[0])+'</span><strong style="color:'+c+'">'+x.hojeF+'/'+x.hojeE+'</strong>'+(x.avA?'<em>'+x.avA+' atras.</em>':'')+'</button>';}).join('')+'</div></div>';
+}
+function _tfVKey(){return 'rvTfVistas:'+_tfEu();}
+function _tfVistas(){try{var v=JSON.parse(localStorage.getItem(_tfVKey())||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}}
+function _tfMarcarVistas(){try{var v=_tfVistas();_tfAvulsasDe(_tfEu()).forEach(function(t){if(v.indexOf(String(t.id))<0)v.push(String(t.id));});localStorage.setItem(_tfVKey(),JSON.stringify(v.slice(-300)));}catch(e){}}
+var _tfAtrFechado=false;
+function _tfTitulo(n){var base=document.title.replace(/^\(\d+\)\s*/,'');document.title=(n?'('+n+') ':'')+base;}
+function rvTfAlertaVer(){
+  _tfMarcarVistas();_tfAtrFechado=true;
+  if(rvEhGestao()){vgIrPara('t-visao');setTimeout(function(){var c=document.getElementById('vgTfHome');if(c&&c.scrollIntoView)c.scrollIntoView({behavior:'smooth',block:'start'});},250);}
+  else rvTfIr('vt-meudia');
+  rvTfAlerta();
+}
+function rvTfAlertaFechar(){_tfMarcarVistas();_tfAtrFechado=true;rvTfAlerta();}
+function rvTfAlerta(){
+  var b=document.getElementById('rvTfAlerta');
+  if(!b){b=document.createElement('div');b.id='rvTfAlerta';b.setAttribute('role','status');document.body.appendChild(b);}
+  if(!me||!_token||normStr(me.role)==='admin'){b.style.display='none';_tfTitulo(0);return;}
+  var av=_tfAvulsasDe(_tfEu()),vis=_tfVistas();
+  var novas=av.filter(function(t){return vis.indexOf(String(t.id))<0;}),atr=av.filter(_tfAtrasada);
+  _tfTitulo(novas.length+atr.length);
+  var h='';
+  if(novas.length){var t=novas[0];b.className='tf-alerta';
+    h='<i class=ic-alerta></i><span class="tf-al-tx"><strong>'+(novas.length>1?(novas.length+' tarefas novas'):'Tarefa nova')+'</strong> de '+_vgEsc(t.criadoPor||'—')+': '+_vgEsc(t.titulo)+(novas.length>1?(' e mais '+(novas.length-1)):'')+'</span>';}
+  else if(atr.length&&!_tfAtrFechado){b.className='tf-alerta tf-alerta-atr';
+    h='<i class=ic-alerta></i><span class="tf-al-tx"><strong>'+atr.length+' tarefa'+(atr.length>1?'s':'')+' atrasada'+(atr.length>1?'s':'')+'</strong>: '+_vgEsc(atr[0].titulo)+'</span>';}
+  if(!h){b.style.display='none';return;}
+  b.innerHTML=h+'<button type="button" class="tf-al-bt" onclick="rvTfAlertaVer()">Ver</button><button type="button" class="tf-al-x" aria-label="Fechar aviso" onclick="rvTfAlertaFechar()">&times;</button>';
+  b.style.display='flex';
 }
 // ----- gestao -----
 function rvTfFora(){var c=G.config||{};if(Array.isArray(c.tarefasFora))return c.tarefasFora.map(normStr);return ['lojaweb'];}
@@ -7862,20 +7933,7 @@ function rvRenderTarefasGestao(){
   var el=document.getElementById('tfCorpo');if(!el||!me||!rvEhGestao())return;
   var _tfAnt=_tfGuardar(el);
   var hoje=hojeISO(),h='';
-  if(rvEhLider()){
-    var u=_tfEu(),li=_tfItens(['lider'],'dia'),ls=_tfItens(['lider'],'semana'),pend=0,atrF=0;
-    try{(S.orcamentos||[]).forEach(function(o){var a=rvAprov(o);if(a&&a.status==='pendente'&&rvOrcAberto(o))pend++;});}catch(e){}
-    try{atrF=_pzTodos().filter(function(p){return p&&p.prazo&&p.status!=='Cancelado'&&p.status!=='Solicitado'&&!_pzChegou(p)&&dataMs(p.prazo)<dataMs(hoje);}).length;}catch(e){}
-    var avL=_tfAvulsasDe(u); // v96: tarefa passada para a lider aparece tambem na visao de equipe
-    if(avL.length)h+='<div class="av-card"><div class="av-tit">Passadas para você <span class="badge b-orange">'+avL.length+'</span></div>'+avL.map(function(t){return _tfAvulsaHtml(t,true);}).join('')+'</div>';
-    h+='<div class="av-card"><div class="av-tit">Meu dia de líder</div>'+li.map(function(r){return _tfItemHtml(r,hoje,u,!_tfDomingo(hoje));}).join('')+
-      '<div class="tf-sub">O sistema cobra sozinho:</div>'+_tfAutoHtml([
-        {n:rvTfAtrasadasEquipe().length,t:'Tarefas passadas que venceram sem ser feitas',go:"document.getElementById('tfEquipeCard').scrollIntoView({behavior:'smooth'})"},
-        {n:pend,t:'Pedidos de desconto esperando a sócia (cobre a resposta)',go:"vgIrPara('t-funil-leads')"},
-        {n:atrF,t:'Pedidos de fornecedor atrasados: cobrar hoje',go:"vgIrPara('t-pedidos')"}])+
-      '<div class="tf-sub">'+RV_TF_GRUPO.semana+'</div>'+ls.map(function(r){return _tfItemHtml(r,hoje,u,true);}).join('')+
-      '<div class="tf-sub">A rotina de vendas (abertura e fechamento) fica no "Meu dia" de "Minhas vendas".</div></div>';
-  }
+  if(rvEhLider())h+='<div class="av-card tf-aviso">As suas tarefas de líder e as que passaram para você ficam no topo da <a href="#" onclick="vgIrPara(\'t-visao\');return false">Visão geral</a>, a primeira tela do painel.</div>';
   var eq=rvTfEquipe(),R=eq.map(function(p){return _tfResumoPessoa(p,hoje);});
   h+='<div class="av-card"><div class="av-tit">Passar uma tarefa</div>'+
     '<div class="form-row"><div class="field"><label>Para quem</label><select id="tfPessoa"><option value="">Escolha</option>'+eq.map(function(p){return '<option value="'+_vgEsc(p.usuario)+'">'+_vgEsc(p.nome)+'</option>';}).join('')+'</select></div>'+
