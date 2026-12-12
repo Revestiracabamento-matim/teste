@@ -974,7 +974,7 @@ i.ic-olho-fechado{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http:
   </div>
 
   <!-- TABS VENDEDOR -->
-  <div class="rv-selo">PAINEL v95</div>
+  <div class="rv-selo">PAINEL v96</div>
   <div class="tabs-wrap">
   <div class="tabs hidden" id="vendTabs">
     <button class="tab-btn active" onclick="tab(this,'vt-meudia')"><i class=ic-ok></i> Meu dia</button>
@@ -7859,6 +7859,8 @@ function rvRenderTarefasGestao(){
     var u=_tfEu(),li=_tfItens(['lider'],'dia'),ls=_tfItens(['lider'],'semana'),pend=0,atrF=0;
     try{(S.orcamentos||[]).forEach(function(o){var a=rvAprov(o);if(a&&a.status==='pendente'&&rvOrcAberto(o))pend++;});}catch(e){}
     try{atrF=_pzTodos().filter(function(p){return p&&p.prazo&&p.status!=='Cancelado'&&p.status!=='Solicitado'&&!_pzChegou(p)&&dataMs(p.prazo)<dataMs(hoje);}).length;}catch(e){}
+    var avL=_tfAvulsasDe(u); // v96: tarefa passada para a lider aparece tambem na visao de equipe
+    if(avL.length)h+='<div class="av-card"><div class="av-tit">Passadas para você <span class="badge b-orange">'+avL.length+'</span></div>'+avL.map(function(t){return _tfAvulsaHtml(t,true);}).join('')+'</div>';
     h+='<div class="av-card"><div class="av-tit">Meu dia de líder</div>'+li.map(function(r){return _tfItemHtml(r,hoje,u,!_tfDomingo(hoje));}).join('')+
       '<div class="tf-sub">O sistema cobra sozinho:</div>'+_tfAutoHtml([
         {n:rvTfAtrasadasEquipe().length,t:'Tarefas passadas que venceram sem ser feitas',go:"document.getElementById('tfEquipeCard').scrollIntoView({behavior:'smooth'})"},
